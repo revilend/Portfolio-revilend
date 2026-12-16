@@ -45,7 +45,7 @@ function ModeToggle({ mode, onChange, full = false }) {
   );
 }
 
-export default function Header({ mode, onModeChange, onContact, onOpenPalette }) {
+export default function Header({ mode, onModeChange, onContact, onOpenPalette, onOpenZulmat }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -93,6 +93,19 @@ export default function Header({ mode, onModeChange, onContact, onOpenPalette })
           </div>
 
           <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            {onOpenZulmat ? (
+              <a
+                href="/zulmat"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenZulmat();
+                }}
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 text-[11px] font-medium text-amber-300 transition hover:border-amber-400/60 hover:text-white lg:inline-flex"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                ZULMAT 2.0
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={onOpenPalette}

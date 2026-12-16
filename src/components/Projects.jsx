@@ -184,7 +184,7 @@ function ProjectCard({ project, featured = false, onOpen }) {
   );
 }
 
-export default function Projects({ onOpenProject }) {
+export default function Projects({ onOpenProject, onOpenZulmat }) {
   const [category, setCategory] = useState('all');
 
   const counts = useMemo(() => {
@@ -208,8 +208,38 @@ export default function Projects({ onOpenProject }) {
             index="01"
             label="Tanlangan loyihalar"
             title="Ishlayotgan tizimlar."
-            description="12 ta tugallangan loyiha: Telegram botlar, veb va taʼlim platformalari hamda brauzer oʻyinlari. Har birining manba kodi ochiq."
+            description="13 ta loyiha: Telegram botlar, veb va taʼlim platformalari hamda 3D/brauzer oʻyinlari. Har birining manba kodi ochiq."
           />
+
+          {onOpenZulmat ? (
+            <div className="mt-7 overflow-hidden rounded-2xl border border-amber-400/25 bg-[linear-gradient(125deg,rgba(245,158,11,0.10),rgba(8,12,20,0.92)_48%,rgba(0,242,254,0.08))] p-5 shadow-panel sm:p-7">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-2xs uppercase tracking-label text-amber-300">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
+                    YAQINDA · 25.12.2026
+                  </div>
+                  <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    ZULMAT 2.0 — 3D Backrooms Survival Horror
+                  </h3>
+                  <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+                    Toʻliq telefonda (Godot 4.8 + Blender 5.3) yaratilgan oflayn va bepul oʻyin. Reliz taymeri, skrinshotlar va yuklab olish sahifasi alohida tayyor.
+                  </p>
+                </div>
+                <a
+                  href="/zulmat"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onOpenZulmat();
+                  }}
+                  className="btn-primary shrink-0"
+                >
+                  ZULMAT sahifasi
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
+            </div>
+          ) : null}
 
           <div role="tablist" aria-label="Loyiha toifalari" className="mt-7 flex flex-wrap gap-1.5">
             {PROJECT_CATEGORIES.map((item) => {

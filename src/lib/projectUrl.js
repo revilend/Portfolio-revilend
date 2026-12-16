@@ -2,8 +2,14 @@
 // project's own metadata (see build/projectPages.js), and ?project=<id> is the
 // fallback for hosts that cannot serve nested index files.
 export const PROJECT_ROUTE_PREFIX = '/loyiha/';
+export const ZULMAT_ROUTE = '/zulmat';
 
 const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+export function isZulmatRoute(location) {
+  const pathname = location?.pathname ?? '';
+  return pathname === ZULMAT_ROUTE || pathname.startsWith(`${ZULMAT_ROUTE}/`);
+}
 
 export function projectPath(id) {
   return `${PROJECT_ROUTE_PREFIX}${id}/`;

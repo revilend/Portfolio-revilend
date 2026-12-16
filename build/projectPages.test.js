@@ -104,11 +104,12 @@ describe('projectPages plugin', () => {
       { 'index.html': { source: SHELL } }
     );
 
-    expect(emitFile).toHaveBeenCalledTimes(projects.length);
+    expect(emitFile).toHaveBeenCalledTimes(projects.length + 1);
     const fileNames = emitFile.mock.calls.map(([file]) => file.fileName);
     for (const project of projects) {
       expect(fileNames).toContain(`loyiha/${project.id}/index.html`);
     }
+    expect(fileNames).toContain('zulmat/index.html');
   });
 
   it('warns instead of crashing when the shell is missing', () => {

@@ -11,8 +11,9 @@ import ProjectDrawer from './components/ProjectDrawer.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import EclipseShaderBackground from './components/EclipseShaderBackground.jsx';
+import ZulmatPage from './components/ZulmatPage.jsx';
 import { projects } from './data/projects.js';
-import { projectPath, readProjectId } from './lib/projectUrl.js';
+import { isZulmatRoute, projectPath, readProjectId } from './lib/projectUrl.js';
 import { initSmoothScroll, scrollToId, setScrollLocked } from './lib/smoothScroll.js';
 import { initTelegramWebApp, setTelegramBackButton } from './lib/telegram.js';
 import { installErrorReporting, pingVisit } from './lib/telemetry.js';
@@ -45,6 +46,9 @@ function projectFromLocation() {
 
 export default function App() {
   const [mode, setMode] = useState('2d');
+  const [isZulmat, setIsZulmat] = useState(() =>
+    typeof window !== 'undefined' ? isZulmatRoute(window.location) : false
+  );
   const [activeProject, setActiveProject] = useState(projectFromLocation);
   const [toast, setToast] = useState(null);
   const [pendingContact, setPendingContact] = useState(false);
@@ -163,7 +167,10 @@ export default function App() {
 
   // Browser back/forward keeps the drawer in sync with the URL.
   useEffect(() => {
-    const handlePopState = () => setActiveProject(projectFromLocation());
+    const handlePopState = () => {
+      setIsZulmat(isZulmatRoute(window.location));
+      setActiveProject(projectFromLocation());
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -209,6 +216,23 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [pendingContact, mode]);
 
+  const openZulmat = useCallback(() => {
+    window.history.pushState({}, '', '/zulmat');
+    setActiveProject(null);
+    setIsZulmat(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const exitZulmat = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setIsZulmat(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  if (isZulmat) {
+    return <ZulmatPage onBackToHome={exitZulmat} />;
+  }
+
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <Header
@@ -216,6 +240,7 @@ export default function App() {
         onModeChange={changeMode}
         onContact={handleContact}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenZulmat={openZulmat}
       />
 
       {mode === '2d' ? (
@@ -249,7 +274,7 @@ export default function App() {
 
           <main id="main" className="overflow-x-hidden">
             <Hero onEnter3D={() => changeMode('3d')} />
-            <Projects onOpenProject={openProject} />
+            <Projects onOpenProject={openProject} onOpenZulmat={openZulmat} />
             <Arsenal />
             <About onNotify={notify} />
             <Contact onNotify={notify} />

@@ -13,6 +13,48 @@ export const PROJECT_CATEGORIES = [
   { id: 'bot', label: 'Telegram Botlar' },
   { id: 'web', label: 'Veb va Taʼlim' },
   { id: 'game', label: 'Oʻyinlar' },
+  {
+    id: 'zulmat',
+    index: '13',
+    title: 'ZULMAT 2.0',
+    tagline: '3D Backrooms Horror',
+    category: 'game',
+    featured: true,
+    status: { label: '25.12.2026', tone: 'amber' },
+    description:
+      'Godot 4.8 va Blender 5.3 da toʻliq telefonda yaratilgan oflayn 3D Backrooms survival-horror Android oʻyini.',
+    stack: ['Godot 4.8', 'Blender 5.3', 'Jolt Physics', 'Android APK'],
+    repo: 'https://github.com/revilend/zulmat',
+    url: 'https://revilend.uz/zulmat',
+    shots: {
+      alt: 'ZULMAT 2.0 Level 0 oʻyin jarayoni: fonarik nuri bilan yoritilgan sariq Backrooms koridorlari va mobil boshqaruv HUDi',
+      caption: 'Haqiqiy skrinshot · ZULMAT 2.0 (Level 0)',
+      width: 1440,
+      height: 810,
+    },
+    problem:
+      'Mobil qurilmalarda kompyuter sifatiga yaqin 3D Backrooms qoʻrqinchli oʻyinini yaratishda kuchsiz telefonlar (4 GB RAM, Snapdragon 636) uchun barqaror FPS, oflayn ishlash va realistik yorugʻlik muvozanatini saqlash talab etildi.',
+    constraints: [
+      '4 GB RAM Android telefonlarda 45–60 FPS',
+      '100% oflayn va reklamasiz APK',
+      'Toʻliq telefonda (Godot + Blender MCP) ishlab chiqish',
+    ],
+    decisions: [
+      {
+        choice: 'Godot 4.8 Mobile renderer + Jolt Physics',
+        why: 'Vulkan Mobile rendereri va Jolt fizikasi past quvvatli GPUlarda ham barqaror kadr tezligi va aniq 3D kolliziyalarni taʼminlaydi.',
+      },
+      {
+        choice: 'Home Prolog + eshikli TransitionAirlock oʻtishlari',
+        why: 'Oʻyinchi toʻsatdan teleport boʻlmasdan, uyda svet oʻchishidan noclip orqali Level 0 ga tushadi va keyingi darajalarga haqiqiy eshiklar orqali oʻtadi.',
+      },
+    ],
+    results: [
+      { value: '60', label: 'maxsus .ogg audio fayllar' },
+      { value: '8', label: 'tilda sinxron subtitrlar' },
+      { value: '0', label: 'reklama va majburiy toʻlov' },
+    ],
+  },
 ];
 
 export const projects = [
@@ -232,5 +274,47 @@ export const projects = [
     stack: ['HTML5', 'CSS3', 'JavaScript'],
     repo: 'https://github.com/revilend/Dino-trex',
     url: null,
+  },
+  {
+    id: 'zulmat',
+    index: '13',
+    title: 'ZULMAT 2.0',
+    tagline: '3D Backrooms Horror',
+    category: 'game',
+    featured: true,
+    status: { label: '25.12.2026', tone: 'amber' },
+    description:
+      'Godot 4.8 va Blender 5.3 da toʻliq telefonda yaratilgan oflayn 3D Backrooms survival-horror Android oʻyini.',
+    stack: ['Godot 4.8', 'Blender 5.3', 'Jolt Physics', 'Android APK'],
+    repo: 'https://github.com/revilend/zulmat',
+    url: 'https://revilend.uz/zulmat',
+    shots: {
+      alt: 'ZULMAT 2.0 Level 0 oʻyin jarayoni: fonarik nuri bilan yoritilgan sariq Backrooms koridorlari va mobil boshqaruv HUDi',
+      caption: 'Haqiqiy skrinshot · ZULMAT 2.0 (Level 0)',
+      width: 1440,
+      height: 810,
+    },
+    problem:
+      'Mobil qurilmalarda kompyuter sifatiga yaqin 3D Backrooms qoʻrqinchli oʻyinini yaratishda kuchsiz telefonlar (4 GB RAM, Snapdragon 636) uchun barqaror FPS, oflayn ishlash va realistik yorugʻlik muvozanatini saqlash talab etildi.',
+    constraints: [
+      '4 GB RAM Android telefonlarda 45–60 FPS',
+      '100% oflayn va reklamasiz APK',
+      'Toʻliq telefonda (Godot + Blender MCP) ishlab chiqish',
+    ],
+    decisions: [
+      {
+        choice: 'Godot 4.8 Mobile renderer + Jolt Physics',
+        why: 'Vulkan Mobile rendereri va Jolt fizikasi past quvvatli GPUlarda ham barqaror kadr tezligi va aniq 3D kolliziyalarni taʼminlaydi.',
+      },
+      {
+        choice: 'Home Prolog + eshikli TransitionAirlock oʻtishlari',
+        why: 'Oʻyinchi toʻsatdan teleport boʻlmasdan, uyda svet oʻchishidan noclip orqali Level 0 ga tushadi va keyingi darajalarga haqiqiy eshiklar orqali oʻtadi.',
+      },
+    ],
+    results: [
+      { value: '60', label: 'maxsus .ogg audio fayllar' },
+      { value: '8', label: 'tilda sinxron subtitrlar' },
+      { value: '0', label: 'reklama va majburiy toʻlov' },
+    ],
   },
 ];

@@ -6,7 +6,7 @@ const CATEGORY_IDS = PROJECT_CATEGORIES.filter((item) => item.id !== 'all').map(
 
 describe('projects data', () => {
   it('lists the twelve completed projects with unique ids and indexes', () => {
-    expect(projects).toHaveLength(12);
+    expect(projects).toHaveLength(13);
 
     const ids = projects.map((project) => project.id);
     const indexes = projects.map((project) => project.index);
@@ -29,7 +29,7 @@ describe('projects data', () => {
 
   it('features exactly the two bento projects', () => {
     const featured = projects.filter((project) => project.featured).map((project) => project.id);
-    expect(featured).toEqual(['revilend-games', 'teachermuzaffar']);
+    expect(featured).toEqual(['revilend-games', 'teachermuzaffar', 'zulmat']);
   });
 
   it('uses a status tone the badge knows', () => {

@@ -1,6 +1,6 @@
-// Emits a real HTML file per project at /loyiha/<id>/ so link previews (above
-// all Telegram's) unfurl with the project's own title, description and card.
-// A JS-only meta update cannot do that: crawlers never run the app.
+// Emits a real HTML file per project at /loyiha/<id>/ (and /zulmat/ for ZULMAT 2.0)
+// so link previews (Telegram, Instagram, X) unfurl with the project's own title,
+// description and card. A JS-only meta update cannot do that: crawlers never run the app.
 import { projects } from '../src/data/projects.js';
 import { projectUrl } from '../src/lib/projectUrl.js';
 
@@ -11,8 +11,6 @@ export function escapeAttribute(value) {
 }
 
 function replaceTag(html, pattern, attribute, value) {
-  // If the tag lacks the attribute the replace is a no-op, which is the
-  // behaviour we want: never invent metadata the shell does not have.
   return html.replace(pattern, (tag) =>
     tag.replace(new RegExp(`${attribute}="[^"]*"`, 'i'), `${attribute}="${value}"`)
   );
@@ -27,12 +25,10 @@ function setMeta(html, key, value) {
 export function renderProjectHtml(
   shell,
   project,
-  { site = 'https://revilend.uz', cardsDirectory = 'og', cardExtension = 'jpg' } = {}
+  { site = 'https://revilend.uz', cardsDirectory = 'og', cardExtension = 'jpg', pathOverride = null } = {}
 ) {
-  const url = projectUrl(project.id, site);
   const origin = site.replace(/\/+$/, '');
-  // Every project ships its own 1200×630 card, so a link shared in Telegram
-  // unfurls as that project instead of a generic homepage preview.
+  const url = pathOverride ? `${origin}${pathOverride}` : projectUrl(project.id, site);
   const image = `${origin}/${cardsDirectory}/${project.id}.${cardExtension}`;
   const title = `${project.title} — Revilend.uz`;
   const description = project.description;
@@ -86,6 +82,19 @@ export function projectPages({
             cardExtension,
           }),
         });
+
+        if (project.id === 'zulmat') {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'zulmat/index.html',
+            source: renderProjectHtml(shell.source, project, {
+              site,
+              cardsDirectory,
+              cardExtension,
+              pathOverride: '/zulmat/',
+            }),
+          });
+        }
       }
     },
   };
