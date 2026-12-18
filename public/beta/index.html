@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZULMAT 2.0 — Beta Test, Qo'llab-quvvatlash va Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            void: '#07080a',
+            panel: '#0e1116',
+            panel2: '#141922',
+            amberfx: '#f5b942',
+            rust: '#d9483b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #07080a;
+      color: #e6e8ec;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(245, 185, 66, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(217, 72, 59, 0.07), transparent 34%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .glass-card {
+      background: rgba(14, 17, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+    }
+    .amber-glow {
+      box-shadow: 0 0 28px rgba(245, 185, 66, 0.14);
+    }
+    .scanline {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(255, 255, 255, 0.015) 3px
+      );
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-white/15 bg-[#12161f] px-4 py-3 text-sm text-white shadow-2xl transition-all duration-200">
+    <div class="flex items-center gap-2.5">
+      <span id="toastIcon" class="h-2 w-2 rounded-full bg-amberfx"></span>
+      <span id="toastMsg">Bajarildi</span>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-sm rounded-2xl p-6 shadow-2xl">
+      <h3 class="text-base font-semibold text-white">Kalitni o'chirasizmi?</h3>
+      <p id="confirmText" class="mt-2 text-sm text-zinc-400">Bu kalit butunlay o'chiriladi.</p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="cancelConfirmBtn" class="rounded-lg border border-white/10 px-3.5 py-2 text-sm text-zinc-300 hover:bg-white/5">Bekor qilish</button>
+        <button id="acceptConfirmBtn" class="rounded-lg bg-rust px-3.5 py-2 text-sm font-medium text-white hover:bg-red-600">O'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navigation Menu -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#07080a]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#view-home" data-nav="home" class="flex items-center gap-2.5 text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-amberfx/40 bg-amberfx/10 text-amberfx font-mono text-sm font-bold">Z2</span>
+        <span class="leading-tight">
+          <span class="block text-sm font-bold tracking-wide">ZULMAT 2.0</span>
+          <span class="block font-mono text-[10px] uppercase tracking-widest text-zinc-400">Revilend Studios</span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden items-center gap-1 md:flex">
+        <button data-tab="home" class="nav-btn rounded-lg px-3 py-1.5 text-sm font-medium text-amberfx bg-white/5">Asosiy</button>
+        <button data-tab="beta" class="nav-btn rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white">Beta Test</button>
+        <button data-tab="donate" class="nav-btn rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white">Qo'llab-quvvatlash</button>
+        <button data-tab="admin" class="nav-btn ml-1 flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-medium text-zinc-200 hover:border-amberfx/50 hover:text-amberfx">
+          <i data-lucide="shield" class="h-3.5 w-3.5"></i>
+          Admin
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" class="rounded-lg border border-white/10 p-2 text-zinc-200 md:hidden" aria-label="Menyu">
+        <i data-lucide="menu" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden border-t border-white/10 bg-[#0b0d12] px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-1">
+        <button data-tab="home" class="nav-btn-mobile rounded-lg px-3 py-2 text-left text-sm font-medium text-amberfx bg-white/5">Asosiy</button>
+        <button data-tab="beta" class="nav-btn-mobile rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-300 hover:bg-white/5">Beta Test</button>
+        <button data-tab="donate" class="nav-btn-mobile rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-300 hover:bg-white/5">Qo'llab-quvvatlash</button>
+        <button data-tab="admin" class="nav-btn-mobile rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-200 hover:bg-white/5">Admin Panel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+
+    <!-- VIEW: HOME -->
+    <section id="view-home" class="view-section space-y-8">
+      <div class="glass-card scanline relative overflow-hidden rounded-3xl p-6 sm:p-10">
+        <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-amberfx/10 blur-3xl"></div>
+        <div class="relative max-w-3xl">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-amberfx/30 bg-amberfx/10 px-3 py-1 font-mono text-xs text-amberfx">
+            <span class="pulse-dot h-2 w-2 rounded-full bg-amberfx"></span>
+            RELISE: 25.12.2026 &bull; ANDROID + PC
+          </div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            ZULMAT 2.0 — <span class="text-amberfx">Backrooms</span> ichiga kirishga tayyormisiz?
+          </h1>
+          <p class="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
+            10 ta daraja, 8 ta til, reklamasiz va internetsiz ishlaydigan 3D survival-horror o'yin.
+            Yopiq beta testga maxsus kalit bilan kiring yoki loyihani ixtiyoriy qo'llab-quvvatlang.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button data-tab="beta" class="inline-flex items-center gap-2 rounded-xl bg-amberfx px-5 py-3 text-sm font-semibold text-black hover:bg-amber-400">
+              <i data-lucide="key-round" class="h-4 w-4"></i>
+              Beta kalit bilan yuklab olish
+            </button>
+            <button data-tab="donate" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">
+              <i data-lucide="heart" class="h-4 w-4 text-rust"></i>
+              Qo'llab-quvvatlash
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Features Row -->
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-3 inline-flex rounded-xl bg-amberfx/10 p-2.5 text-amberfx">
+            <i data-lucide="layers" class="h-5 w-5"></i>
+          </div>
+          <h2 class="text-base font-semibold text-white">10 ta Backrooms daraja</h2>
+          <p class="mt-1.5 text-sm text-zinc-400">Level 0 dan Winter va Level 5 gacha, har birida o'ziga xos yorug'lik va xavflar.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-3 inline-flex rounded-xl bg-emerald-500/10 p-2.5 text-emerald-400">
+            <i data-lucide="smartphone" class="h-5 w-5"></i>
+          </div>
+          <h2 class="text-base font-semibold text-white">Telefonda 45–60 FPS</h2>
+          <p class="mt-1.5 text-sm text-zinc-400">Godot 4.8 Mobile Vulkan bilan 6 GB RAM Android qurilmalar uchun optimallashtirilgan.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <div class="mb-3 inline-flex rounded-xl bg-sky-500/10 p-2.5 text-sky-400">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </div>
+          <h2 class="text-base font-semibold text-white">Bepul va reklamasiz</h2>
+          <p class="mt-1.5 text-sm text-zinc-400">Majburiy reklama yoki to'lov yo'q. Xohlovchilar sayt orqali ixtiyoriy yordam berishi mumkin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: BETA TEST -->
+    <section id="view-beta" class="view-section hidden space-y-6">
+      <div class="mx-auto max-w-2xl">
+        <div class="glass-card amber-glow rounded-3xl p-6 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amberfx/15 text-amberfx">
+              <i data-lucide="key-round" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h1 class="text-xl font-bold text-white sm:text-2xl">Yopiq Beta Test</h1>
+              <p class="text-sm text-zinc-400">Sizga berilgan beta kalitni kiriting va ilovani yuklab oling.</p>
+            </div>
+          </div>
+
+          <form id="betaForm" class="mt-6 space-y-4">
+            <div>
+              <label for="betaKeyInput" class="mb-1.5 block font-mono text-xs uppercase tracking-wider text-zinc-400">Beta kalit</label>
+              <div class="flex flex-col gap-2.5 sm:flex-row">
+                <input
+                  id="betaKeyInput"
+                  type="text"
+                  placeholder="Masalan: ZLM-ALPHA-2026"
+                  autocomplete="off"
+                  class="flex-1 rounded-xl border border-white/15 bg-black/50 px-4 py-3 font-mono text-sm uppercase tracking-wider text-white placeholder-zinc-500 outline-none focus:border-amberfx"
+                />
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl bg-amberfx px-5 py-3 text-sm font-semibold text-black hover:bg-amber-400"
+                >
+                  <i data-lucide="unlock" class="h-4 w-4"></i>
+                  Tekshirish
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Sample Test Key Helper -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <span>Sinov kaliti:</span>
+            <button type="button" data-fill-key="ZLM-ALPHA-2026" class="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-zinc-200 hover:border-amberfx/50 hover:text-amberfx">ZLM-ALPHA-2026</button>
+            <button type="button" data-fill-key="ZLM-BETA-7777" class="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-zinc-200 hover:border-amberfx/50 hover:text-amberfx">ZLM-BETA-7777</button>
+          </div>
+
+          <!-- Status / Error Message -->
+          <div id="betaError" class="mt-5 hidden rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200"></div>
+
+          <!-- Unlocked Download Box -->
+          <div id="betaUnlocked" class="mt-6 hidden rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-emerald-300">
+                <i data-lucide="check-circle-2" class="h-5 w-5"></i>
+                <span class="font-semibold">Kalit tasdiqlandi!</span>
+              </div>
+              <span id="unlockedUsageBadge" class="rounded-full bg-black/40 px-2.5 py-0.5 font-mono text-xs text-emerald-200"></span>
+            </div>
+            <p id="unlockedOwnerText" class="mt-2 text-sm text-zinc-200"></p>
+            <p id="unlockedExpiryText" class="mt-0.5 text-xs text-zinc-400"></p>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2">
+              <button id="downloadApkBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-black hover:bg-emerald-400">
+                <i data-lucide="download" class="h-4 w-4"></i>
+                Android APK yuklash
+              </button>
+              <button id="downloadPcBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">
+                <i data-lucide="monitor" class="h-4 w-4"></i>
+                PC versiya yuklash
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: DONATE / SUPPORT -->
+    <section id="view-donate" class="view-section hidden space-y-6">
+      <div class="max-w-2xl">
+        <h1 class="text-2xl font-bold text-white sm:text-3xl">Loyihani qo'llab-quvvatlash</h1>
+        <p class="mt-2 text-sm text-zinc-400">
+          ZULMAT 2.0 bepul va reklamasiz. Agar o'yin sizga yoqqan bo'lsa, rivojlanish va server xarajatlari uchun ixtiyoriy yordam qilishingiz mumkin.
+        </p>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        <!-- Tirikchilik Card -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="mb-4 inline-flex rounded-xl bg-amberfx/15 p-2.5 text-amberfx">
+              <i data-lucide="wallet" class="h-5 w-5"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-white">Tirikchilik.uz</h2>
+            <p class="mt-1.5 text-sm text-zinc-400">O'zbekiston (Uzcard / Humo) uchun eng qulay usul. Minimal summa: 5 000 so'm.</p>
+            <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-xs text-zinc-300">
+              <span class="rounded-md bg-white/5 px-2 py-1">5 000</span>
+              <span class="rounded-md bg-white/5 px-2 py-1">10 000</span>
+              <span class="rounded-md bg-white/5 px-2 py-1">20 000</span>
+              <span class="rounded-md bg-white/5 px-2 py-1">50 000</span>
+            </div>
+          </div>
+          <a id="donateTirikchilikLink" href="https://tirikchilik.uz" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amberfx px-4 py-2.5 text-sm font-semibold text-black hover:bg-amber-400">
+            Tirikchilik orqali yordam
+            <i data-lucide="external-link" class="h-4 w-4"></i>
+          </a>
+        </div>
+
+        <!-- itch.io Card -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="mb-4 inline-flex rounded-xl bg-rose-500/15 p-2.5 text-rose-400">
+              <i data-lucide="globe" class="h-5 w-5"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-white">itch.io (Xalqaro)</h2>
+            <p class="mt-1.5 text-sm text-zinc-400">Chet ellik o'yinchilar uchun — "Name your own price" orqali ixtiyoriy summa.</p>
+          </div>
+          <a id="donateItchLink" href="https://itch.io" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+            itch.io sahifasi
+            <i data-lucide="external-link" class="h-4 w-4"></i>
+          </a>
+        </div>
+
+        <!-- Card Copy -->
+        <div class="glass-card flex flex-col justify-between rounded-2xl p-6">
+          <div>
+            <div class="mb-4 inline-flex rounded-xl bg-sky-500/15 p-2.5 text-sky-400">
+              <i data-lucide="credit-card" class="h-5 w-5"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-white">To'g'ridan-to'g'ri karta</h2>
+            <p class="mt-1.5 text-sm text-zinc-400">Komissiyasiz Click / Payme ilovasida o'tkazish uchun.</p>
+            <div class="mt-4 rounded-xl border border-white/10 bg-black/50 p-3">
+              <p id="donateCardNumber" class="font-mono text-sm tracking-wider text-white">8600 0000 0000 0000</p>
+              <p id="donateCardOwner" class="mt-1 text-xs text-zinc-400">Admin panelda o'zgartiriladi</p>
+            </div>
+          </div>
+          <button id="copyCardBtn" type="button" class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-2.5 text-sm font-semibold text-sky-300 hover:bg-sky-500/20">
+            <i data-lucide="copy" class="h-4 w-4"></i>
+            Karta raqamini nusxalash
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN PANEL -->
+    <section id="view-admin" class="view-section hidden space-y-6">
+
+      <!-- Login Gate -->
+      <div id="adminLoginBox" class="mx-auto max-w-md">
+        <div class="glass-card rounded-3xl p-6 sm:p-8">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-amberfx">
+              <i data-lucide="lock" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <h1 class="text-xl font-bold text-white">Admin Panel</h1>
+              <p class="text-xs text-zinc-400">Beta kalitlar va sayt havolalarini boshqarish</p>
+            </div>
+          </div>
+          <form id="adminLoginForm" class="mt-6 space-y-4">
+            <div>
+              <label for="adminPassInput" class="mb-1.5 block text-xs text-zinc-400">Admin paroli</label>
+              <input id="adminPassInput" type="password" placeholder="Parolni kiriting" class="w-full rounded-xl border border-white/15 bg-black/50 px-4 py-3 text-sm text-white outline-none focus:border-amberfx" />
+              <p class="mt-2 text-xs text-zinc-500">Sinov paroli: <code class="font-mono text-zinc-300">zulmat2026</code></p>
+            </div>
+            <div id="adminLoginError" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">Parol noto'g'ri.</div>
+            <button type="submit" class="w-full rounded-xl bg-amberfx px-4 py-3 text-sm font-semibold text-black hover:bg-amber-400">Kirish</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard (after login) -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-white">Beta Boshqaruv Paneli</h1>
+            <p class="text-xs text-zinc-400">Bu demo ko'rinish brauzer xotirasida ishlaydi; saytga qo'yganda Vercel API / Supabase ulanadi.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="exportJsonBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/10">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+              JSON eksport
+            </button>
+            <button id="adminLogoutBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5">
+              <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+              Chiqish
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Stats -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Jami kalitlar</p>
+            <p id="statTotalKeys" class="mt-1 font-mono text-2xl font-bold text-white">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Faol kalitlar</p>
+            <p id="statActiveKeys" class="mt-1 font-mono text-2xl font-bold text-emerald-400">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Jami yuklab olishlar</p>
+            <p id="statTotalUses" class="mt-1 font-mono text-2xl font-bold text-amberfx">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <p class="text-xs text-zinc-400">Qolgan ruxsatlar</p>
+            <p id="statRemainingUses" class="mt-1 font-mono text-2xl font-bold text-sky-400">0</p>
+          </div>
+        </div>
+
+        <!-- Create Key Form -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <h2 class="mb-4 text-base font-semibold text-white">Yangi beta kalit yaratish</h2>
+          <form id="createKeyForm" class="grid gap-3 md:grid-cols-5">
+            <div class="md:col-span-2">
+              <label for="newKeyCode" class="mb-1 block text-xs text-zinc-400">Kalit (bo'sh qolsa avtomatik yaratiladi)</label>
+              <div class="flex gap-1.5">
+                <input id="newKeyCode" type="text" placeholder="ZLM-XXXX-XXXX" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 font-mono text-xs uppercase text-white outline-none focus:border-amberfx" />
+                <button id="randomKeyBtn" type="button" class="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-zinc-200 hover:bg-white/10" title="Tasodifiy kalit">
+                  <i data-lucide="shuffle" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="newKeyLabel" class="mb-1 block text-xs text-zinc-400">Tester nomi</label>
+              <input id="newKeyLabel" type="text" placeholder="Masalan: Jasur" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white outline-none focus:border-amberfx" />
+            </div>
+            <div>
+              <label for="newKeyMax" class="mb-1 block text-xs text-zinc-400">Maks. yuklash soni</label>
+              <input id="newKeyMax" type="number" min="1" max="500" value="2" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 font-mono text-xs text-white outline-none focus:border-amberfx" />
+            </div>
+            <div>
+              <label for="newKeyExpiry" class="mb-1 block text-xs text-zinc-400">Tugash sanasi (ixtiyoriy)</label>
+              <input id="newKeyExpiry" type="date" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white outline-none focus:border-amberfx" />
+            </div>
+            <div class="md:col-span-5 flex justify-end">
+              <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-amberfx px-5 py-2.5 text-sm font-semibold text-black hover:bg-amber-400">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                Kalit qo'shish
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Keys List Table -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base font-semibold text-white">Kalitlar ro'yxati</h2>
+            <div class="flex flex-wrap gap-2">
+              <input id="searchKeysInput" type="text" placeholder="Kalit yoki ism qidirish..." class="rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white outline-none focus:border-amberfx" />
+              <select id="filterKeysSelect" class="rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-zinc-200 outline-none focus:border-amberfx">
+                <option value="all">Hammasi</option>
+                <option value="active">Faol</option>
+                <option value="exhausted">Tugagan</option>
+                <option value="disabled">Bloklangan</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left text-xs">
+              <thead>
+                <tr class="border-b border-white/10 text-zinc-400">
+                  <th class="pb-2.5 font-medium">Kalit</th>
+                  <th class="pb-2.5 font-medium">Tester</th>
+                  <th class="pb-2.5 font-medium">Ishlatilgan</th>
+                  <th class="pb-2.5 font-medium">Muddat</th>
+                  <th class="pb-2.5 font-medium">Holat</th>
+                  <th class="pb-2.5 text-right font-medium">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="keysTableBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Settings & Logs Grid -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <!-- Site Links Settings -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <h2 class="mb-4 text-base font-semibold text-white">Yuklab olish va donat havolalari</h2>
+            <form id="settingsForm" class="space-y-3 text-xs">
+              <div>
+                <label for="setApkUrl" class="mb-1 block text-zinc-400">Android APK havolasi</label>
+                <input id="setApkUrl" type="url" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-white outline-none focus:border-amberfx" />
+              </div>
+              <div>
+                <label for="setPcUrl" class="mb-1 block text-zinc-400">PC versiya havolasi</label>
+                <input id="setPcUrl" type="url" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-white outline-none focus:border-amberfx" />
+              </div>
+              <div>
+                <label for="setTirikUrl" class="mb-1 block text-zinc-400">Tirikchilik.uz havolasi</label>
+                <input id="setTirikUrl" type="url" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-white outline-none focus:border-amberfx" />
+              </div>
+              <div>
+                <label for="setItchUrl" class="mb-1 block text-zinc-400">itch.io havolasi</label>
+                <input id="setItchUrl" type="url" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-white outline-none focus:border-amberfx" />
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="setCardNum" class="mb-1 block text-zinc-400">Karta raqami</label>
+                  <input id="setCardNum" type="text" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 font-mono text-white outline-none focus:border-amberfx" />
+                </div>
+                <div>
+                  <label for="setCardOwner" class="mb-1 block text-zinc-400">Karta egasi</label>
+                  <input id="setCardOwner" type="text" class="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-white outline-none focus:border-amberfx" />
+                </div>
+              </div>
+              <button type="submit" class="mt-2 rounded-xl bg-white px-4 py-2 font-semibold text-black hover:bg-zinc-200">Sozlamalarni saqlash</button>
+            </form>
+          </div>
+
+          <!-- Download Logs -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="text-base font-semibold text-white">Oxirgi yuklab olishlar</h2>
+              <button id="clearLogsBtn" type="button" class="text-xs text-zinc-400 hover:text-rust">Tozalash</button>
+            </div>
+            <div id="logsList" class="max-h-72 space-y-2 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-zinc-500">
+    ZULMAT 2.0 &bull; Revilend Studios &bull; 2026
+  </footer>
+
+  <script>
+    (function () {
+      const API_URL = '/api/beta';
+
+      let adminToken = '';
+      let isAdminAuthed = false;
+      let unlockedData = null;
+      let pendingDeleteCode = null;
+
+      let state = {
+        keys: [],
+        logs: [],
+        settings: {
+          apkUrl: '',
+          pcUrl: '',
+          tirikchilikUrl: 'https://tirikchilik.uz',
+          itchUrl: 'https://itch.io',
+          cardNumber: '8600 0000 0000 0000',
+          cardOwner: 'Revilend Studios'
+        }
+      };
+
+      async function apiFetch(opts) {
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (opts.auth && adminToken) {
+          headers.Authorization = 'Bearer ' + adminToken;
+        }
+        const res = await fetch(API_URL + (opts.query || ''), {
+          method: opts.method || 'GET',
+          headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        const dot = document.getElementById('toastIcon');
+        if (!el || !msgEl || !dot) return;
+        msgEl.textContent = msg;
+        dot.className = 'h-2 w-2 rounded-full ' + (isError ? 'bg-rust' : 'bg-emerald-400');
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function copyText(text, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast((label || 'Nusxa') + ' olindi');
+          }).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast((label || 'Nusxa') + ' olindi');
+        } catch (e) {
+          showToast("Nusxalab bo'lmadi", true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getKeyStatus(k) {
+        if (k.active === false) return 'disabled';
+        if (k.expiry) {
+          const today = new Date().toISOString().slice(0, 10);
+          if (k.expiry < today) return 'expired';
+        }
+        if ((k.used || 0) >= (k.maxUses || 1)) return 'exhausted';
+        return 'active';
+      }
+
+      function randomKey() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const part = len => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        return `ZLM-${part(4)}-${part(4)}`;
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-amberfx', active);
+          btn.classList.toggle('bg-white/5', active);
+          if (btn.dataset.tab !== 'admin') {
+            btn.classList.toggle('text-zinc-300', !active);
+          }
+        });
+        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-amberfx', active);
+          btn.classList.toggle('bg-white/5', active);
+          btn.classList.toggle('text-zinc-300', !active);
+        });
+        document.getElementById('mobileMenu').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tab === 'donate') renderDonate();
+        if (tab === 'admin' && isAdminAuthed) renderAdmin();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach(el => {
+        el.addEventListener('click', () => switchTab(el.dataset.tab));
+      });
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          switchTab(el.dataset.nav);
+        });
+      });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+
+      function renderDonate() {
+        document.getElementById('donateTirikchilikLink').href = state.settings.tirikchilikUrl || 'https://tirikchilik.uz';
+        document.getElementById('donateItchLink').href = state.settings.itchUrl || 'https://itch.io';
+        document.getElementById('donateCardNumber').textContent = state.settings.cardNumber || '8600 0000 0000 0000';
+        document.getElementById('donateCardOwner').textContent = state.settings.cardOwner || '';
+      }
+
+      document.getElementById('copyCardBtn').addEventListener('click', () => {
+        copyText(state.settings.cardNumber, 'Karta raqami');
+      });
+
+      document.querySelectorAll('[data-fill-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('betaKeyInput').value = btn.dataset.fillKey;
+        });
+      });
+
+      function showBetaError(msg) {
+        const err = document.getElementById('betaError');
+        err.textContent = msg;
+        err.classList.remove('hidden');
+        document.getElementById('betaUnlocked').classList.add('hidden');
+        unlockedData = null;
+      }
+
+      function renderUnlocked(d, code) {
+        document.getElementById('betaError').classList.add('hidden');
+        document.getElementById('betaUnlocked').classList.remove('hidden');
+        document.getElementById('unlockedUsageBadge').textContent = `${d.used} / ${d.maxUses} ishlatilgan`;
+        document.getElementById('unlockedOwnerText').textContent = `Tester: ${d.label || 'Beta Tester'} (${code})`;
+        document.getElementById('unlockedExpiryText').textContent = d.apkUrl || d.pcUrl
+          ? 'Yuklash havolasi 5 daqiqa amal qiladi'
+          : 'Hozircha beta fayl yuklanmagan';
+      }
+
+      document.getElementById('betaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('betaKeyInput').value.trim().toUpperCase();
+        if (!code) return showBetaError('Iltimos, beta kalitni kiriting.');
+
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        try {
+          const r = await apiFetch({ method: 'POST', body: { action: 'redeem', code } });
+          if (!r.ok) {
+            return showBetaError(r.data.error || 'Kalitni tekshirib bo\'lmadi.');
+          }
+          unlockedData = r.data;
+          renderUnlocked(r.data, code);
+          showToast('Kalit tasdiqlandi');
+        } catch (err) {
+          showBetaError('Server bilan aloqa xatosi.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+
+      document.getElementById('downloadApkBtn').addEventListener('click', () => {
+        if (!unlockedData?.apkUrl) {
+          showToast('Android APK hali yuklanmagan', true);
+          return;
+        }
+        window.location.href = unlockedData.apkUrl;
+        showToast('Android APK yuklash boshlandi');
+      });
+
+      document.getElementById('downloadPcBtn').addEventListener('click', () => {
+        if (!unlockedData?.pcUrl) {
+          showToast('PC versiya hali yuklanmagan', true);
+          return;
+        }
+        window.location.href = unlockedData.pcUrl;
+        showToast('PC versiya yuklash boshlandi');
+      });
+
+      async function loadAdminState() {
+        const r = await apiFetch({ method: 'GET', auth: true });
+        if (!r.ok) return r;
+        state.keys = Array.isArray(r.data.keys) ? r.data.keys : [];
+        state.logs = Array.isArray(r.data.logs) ? r.data.logs : [];
+        state.settings = Object.assign({}, state.settings, r.data.settings || {});
+        return r;
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = document.getElementById('adminPassInput').value.trim();
+        if (!pass) return;
+        adminToken = pass;
+        const r = await loadAdminState();
+        if (r.ok) {
+          isAdminAuthed = true;
+          document.getElementById('adminLoginError').classList.add('hidden');
+          document.getElementById('adminLoginBox').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          renderAdmin();
+          showToast('Admin panelga kirdingiz');
+        } else {
+          adminToken = '';
+          isAdminAuthed = false;
+          document.getElementById('adminLoginError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        adminToken = '';
+        isAdminAuthed = false;
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('adminLoginBox').classList.remove('hidden');
+      });
+
+      document.getElementById('randomKeyBtn').addEventListener('click', () => {
+        document.getElementById('newKeyCode').value = randomKey();
+      });
+
+      document.getElementById('createKeyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let code = document.getElementById('newKeyCode').value.trim().toUpperCase();
+        if (!code) code = randomKey();
+        const label = document.getElementById('newKeyLabel').value.trim() || 'Tester';
+        const maxUses = Math.max(1, parseInt(document.getElementById('newKeyMax').value, 10) || 1);
+        const expiry = document.getElementById('newKeyExpiry').value || '';
+
+        const r = await apiFetch({
+          method: 'POST',
+          auth: true,
+          body: { action: 'upsert', key: { code, label, maxUses, used: 0, expiry, active: true } }
+        });
+        if (!r.ok) {
+          showToast(r.data.error || 'Saqlab bo\'lmadi', true);
+          return;
+        }
+        await loadAdminState();
+        document.getElementById('createKeyForm').reset();
+        document.getElementById('newKeyMax').value = 2;
+        renderAdmin();
+        showToast(`Kalit yaratildi: ${code}`);
+      });
+
+      function statusBadge(st) {
+        if (st === 'active') return '<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">Faol</span>';
+        if (st === 'exhausted') return '<span class="rounded-full bg-amberfx/15 px-2 py-0.5 text-[11px] font-medium text-amberfx">Tugagan</span>';
+        if (st === 'expired') return '<span class="rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] font-medium text-orange-300">Muddati o\'tgan</span>';
+        return '<span class="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-medium text-red-300">Bloklangan</span>';
+      }
+
+      function renderAdmin() {
+        const total = state.keys.length;
+        const active = state.keys.filter(k => getKeyStatus(k) === 'active').length;
+        const usedTotal = state.keys.reduce((s, k) => s + (k.used || 0), 0);
+        const remTotal = state.keys.reduce((s, k) => s + (getKeyStatus(k) === 'active' ? Math.max(0, (k.maxUses || 1) - (k.used || 0)) : 0), 0);
+
+        document.getElementById('statTotalKeys').textContent = total;
+        document.getElementById('statActiveKeys').textContent = active;
+        document.getElementById('statTotalUses').textContent = usedTotal;
+        document.getElementById('statRemainingUses').textContent = remTotal;
+
+        const q = document.getElementById('searchKeysInput').value.trim().toLowerCase();
+        const flt = document.getElementById('filterKeysSelect').value;
+
+        const filtered = state.keys.filter(k => {
+          const st = getKeyStatus(k);
+          if (flt !== 'all' && st !== flt) return false;
+          if (q && !k.code.toLowerCase().includes(q) && !(k.label || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('keysTableBody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-zinc-500">Kalit topilmadi</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(k => {
+            const st = getKeyStatus(k);
+            return `
+              <tr class="hover:bg-white/[0.02]">
+                <td class="py-3 pr-2 font-mono text-white">
+                  <button data-copy-code="${k.code}" class="inline-flex items-center gap-1.5 hover:text-amberfx">
+                    ${k.code}
+                    <i data-lucide="copy" class="h-3 w-3 text-zinc-500"></i>
+                  </button>
+                </td>
+                <td class="py-3 pr-2 text-zinc-300">${k.label || '-'}</td>
+                <td class="py-3 pr-2 font-mono text-zinc-200">${k.used || 0} / ${k.maxUses || 1}</td>
+                <td class="py-3 pr-2 text-zinc-400">${k.expiry || 'Cheksiz'}</td>
+                <td class="py-3 pr-2">${statusBadge(st)}</td>
+                <td class="py-3 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button data-add-use="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/10" title="+1 ruxsat">+1</button>
+                    <button data-toggle-key="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] ${k.active !== false ? 'text-amberfx hover:bg-amberfx/10' : 'text-emerald-300 hover:bg-emerald-500/10'}">${k.active !== false ? 'Blok' : 'Yoqish'}</button>
+                    <button data-del-key="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-rust hover:bg-red-500/10">O'chir</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('setApkUrl').value = state.settings.apkUrl || '';
+        document.getElementById('setPcUrl').value = state.settings.pcUrl || '';
+        document.getElementById('setTirikUrl').value = state.settings.tirikchilikUrl || '';
+        document.getElementById('setItchUrl').value = state.settings.itchUrl || '';
+        document.getElementById('setCardNum').value = state.settings.cardNumber || '';
+        document.getElementById('setCardOwner').value = state.settings.cardOwner || '';
+
+        const logsEl = document.getElementById('logsList');
+        if (!state.logs.length) {
+          logsEl.innerHTML = '<p class="py-6 text-center text-zinc-500">Hozircha yuklab olishlar yo\'q</p>';
+        } else {
+          logsEl.innerHTML = state.logs.map(l => `
+            <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-black/40 px-3 py-2">
+              <div>
+                <span class="font-mono text-amberfx">${l.code}</span>
+                <span class="ml-1.5 text-zinc-300">(${l.label || '-'})</span>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-400">${(l.at || l.time || '').replace('T', ' ').slice(0, 16)}</span>
+            </div>
+          `).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('searchKeysInput').addEventListener('input', renderAdmin);
+      document.getElementById('filterKeysSelect').addEventListener('change', renderAdmin);
+
+      document.getElementById('keysTableBody').addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy-code]');
+        if (copyBtn) {
+          copyText(copyBtn.dataset.copyCode, 'Kalit');
+          return;
+        }
+        const addBtn = e.target.closest('[data-add-use]');
+        if (addBtn) {
+          const k = state.keys.find(x => x.code === addBtn.dataset.addUse);
+          if (k) {
+            const updated = Object.assign({}, k, { maxUses: (k.maxUses || 1) + 1 });
+            const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'upsert', key: updated } });
+            if (r.ok) {
+              await loadAdminState();
+              renderAdmin();
+              showToast(`${k.code} limiti +1 oshirildi`);
+            }
+          }
+          return;
+        }
+        const togBtn = e.target.closest('[data-toggle-key]');
+        if (togBtn) {
+          const k = state.keys.find(x => x.code === togBtn.dataset.toggleKey);
+          if (k) {
+            const updated = Object.assign({}, k, { active: k.active === false });
+            const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'upsert', key: updated } });
+            if (r.ok) {
+              await loadAdminState();
+              renderAdmin();
+              showToast(updated.active ? `${k.code} yoqildi` : `${k.code} bloklandi`);
+            }
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-key]');
+        if (delBtn) {
+          const k = state.keys.find(x => x.code === delBtn.dataset.delKey);
+          if (k) {
+            pendingDeleteCode = k.code;
+            document.getElementById('confirmText').textContent = `"${k.code}" (${k.label || '-'}) kaliti butunlay o'chiriladi.`;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+        }
+      });
+
+      function closeConfirmModal() {
+        pendingDeleteCode = null;
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('acceptConfirmBtn').addEventListener('click', async () => {
+        if (pendingDeleteCode) {
+          const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'delete', code: pendingDeleteCode } });
+          if (r.ok) {
+            await loadAdminState();
+            renderAdmin();
+            showToast('Kalit o\'chirildi');
+          }
+        }
+        closeConfirmModal();
+      });
+
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const settings = {
+          apkUrl: document.getElementById('setApkUrl').value.trim(),
+          pcUrl: document.getElementById('setPcUrl').value.trim(),
+          tirikchilikUrl: document.getElementById('setTirikUrl').value.trim(),
+          itchUrl: document.getElementById('setItchUrl').value.trim(),
+          cardNumber: document.getElementById('setCardNum').value.trim(),
+          cardOwner: document.getElementById('setCardOwner').value.trim()
+        };
+        const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'settings', settings } });
+        if (r.ok) {
+          state.settings = settings;
+          renderDonate();
+          showToast('Sozlamalar serverga saqlandi');
+        } else {
+          showToast(r.data.error || 'Saqlab bo\'lmadi', true);
+        }
+      });
+
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        showToast('Server jurnali xavfsizlik uchun avtomatik 100 ta yozuvgacha saqlanadi');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'zulmat_beta_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON eksport qilindi');
+      });
+
+      renderDonate();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
