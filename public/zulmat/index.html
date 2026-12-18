@@ -507,21 +507,19 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'zulmat_portal_state_v1';
-      const ADMIN_PASS = 'zulmat2026';
+      const API_URL = '/api/beta';
 
-      const defaultState = {
-        keys: [
-          { id: 'k1', code: 'ZLM-ALPHA-2026', label: 'Birinchi tester', maxUses: 3, used: 0, expiry: '2026-12-31', active: true },
-          { id: 'k2', code: 'ZLM-BETA-7777', label: 'Instagram guruh', maxUses: 5, used: 1, expiry: '2026-12-25', active: true },
-          { id: 'k3', code: 'ZLM-OLD-0001', label: 'Eski test', maxUses: 1, used: 1, expiry: '2026-12-20', active: true }
-        ],
-        logs: [
-          { id: 'l1', time: '2026-12-18 18:10', code: 'ZLM-BETA-7777', platform: 'Android APK', label: 'Instagram guruh' }
-        ],
+      let adminToken = '';
+      let isAdminAuthed = false;
+      let unlockedData = null;
+      let pendingDeleteCode = null;
+
+      let state = {
+        keys: [],
+        logs: [],
         settings: {
-          apkUrl: 'https://github.com/revilend/zulmat/releases',
-          pcUrl: 'https://github.com/revilend/zulmat/releases',
+          apkUrl: '',
+          pcUrl: '',
           tirikchilikUrl: 'https://tirikchilik.uz',
           itchUrl: 'https://itch.io',
           cardNumber: '8600 0000 0000 0000',
@@ -529,46 +527,34 @@
         }
       };
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(defaultState));
-          const parsed = JSON.parse(raw);
-          return {
-            keys: Array.isArray(parsed.keys) ? parsed.keys : defaultState.keys,
-            logs: Array.isArray(parsed.logs) ? parsed.logs : defaultState.logs,
-            settings: Object.assign({}, defaultState.settings, parsed.settings || {})
-          };
-        } catch (e) {
-          return JSON.parse(JSON.stringify(defaultState));
+      async function apiFetch(opts) {
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+        if (opts.auth && adminToken) {
+          headers.Authorization = 'Bearer ' + adminToken;
         }
+        const res = await fetch(API_URL + (opts.query || ''), {
+          method: opts.method || 'GET',
+          headers,
+          body: opts.body ? JSON.stringify(opts.body) : undefined
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) {}
+        return { ok: res.ok, status: res.status, data };
       }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
-      }
-
-      let state = loadState();
-      let isAdminAuthed = false;
-      let unlockedKeyId = null;
-      let pendingDeleteId = null;
-
-      // Utility: Toast
       let toastTimer = null;
       function showToast(msg, isError) {
         const el = document.getElementById('toast');
         const msgEl = document.getElementById('toastMsg');
         const dot = document.getElementById('toastIcon');
+        if (!el || !msgEl || !dot) return;
         msgEl.textContent = msg;
         dot.className = 'h-2 w-2 rounded-full ' + (isError ? 'bg-rust' : 'bg-emerald-400');
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
       }
 
-      // Utility: Copy with fallback
       function copyText(text, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -590,24 +576,18 @@
           document.execCommand('copy');
           showToast((label || 'Nusxa') + ' olindi');
         } catch (e) {
-          showToast('Nusxalab bo\'lmadi', true);
+          showToast("Nusxalab bo'lmadi", true);
         }
         document.body.removeChild(ta);
       }
 
-      function formatNow() {
-        const d = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      }
-
       function getKeyStatus(k) {
-        if (!k.active) return 'disabled';
+        if (k.active === false) return 'disabled';
         if (k.expiry) {
           const today = new Date().toISOString().slice(0, 10);
           if (k.expiry < today) return 'expired';
         }
-        if (k.used >= k.maxUses) return 'exhausted';
+        if ((k.used || 0) >= (k.maxUses || 1)) return 'exhausted';
         return 'active';
       }
 
@@ -617,7 +597,6 @@
         return `ZLM-${part(4)}-${part(4)}`;
       }
 
-      // Navigation
       function switchTab(tab) {
         document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
         const target = document.getElementById('view-' + tab);
@@ -657,7 +636,6 @@
         document.getElementById('mobileMenu').classList.toggle('hidden');
       });
 
-      // Donate Render
       function renderDonate() {
         document.getElementById('donateTirikchilikLink').href = state.settings.tirikchilikUrl || 'https://tirikchilik.uz';
         document.getElementById('donateItchLink').href = state.settings.itchUrl || 'https://itch.io';
@@ -669,7 +647,6 @@
         copyText(state.settings.cardNumber, 'Karta raqami');
       });
 
-      // Beta Redemption
       document.querySelectorAll('[data-fill-key]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.getElementById('betaKeyInput').value = btn.dataset.fillKey;
@@ -681,71 +658,75 @@
         err.textContent = msg;
         err.classList.remove('hidden');
         document.getElementById('betaUnlocked').classList.add('hidden');
-        unlockedKeyId = null;
+        unlockedData = null;
       }
 
-      function renderUnlockedKey(k) {
+      function renderUnlocked(d, code) {
         document.getElementById('betaError').classList.add('hidden');
         document.getElementById('betaUnlocked').classList.remove('hidden');
-        document.getElementById('unlockedUsageBadge').textContent = `${k.used} / ${k.maxUses} ishlatilgan`;
-        document.getElementById('unlockedOwnerText').textContent = `Tester: ${k.label || 'Noma\'lum'} (${k.code})`;
-        document.getElementById('unlockedExpiryText').textContent = k.expiry ? `Amal qilish muddati: ${k.expiry}` : 'Muddat: cheksiz';
+        document.getElementById('unlockedUsageBadge').textContent = `${d.used} / ${d.maxUses} ishlatilgan`;
+        document.getElementById('unlockedOwnerText').textContent = `Tester: ${d.label || 'Beta Tester'} (${code})`;
+        document.getElementById('unlockedExpiryText').textContent = d.apkUrl || d.pcUrl
+          ? 'Yuklash havolasi 5 daqiqa amal qiladi'
+          : 'Hozircha beta fayl yuklanmagan';
       }
 
-      document.getElementById('betaForm').addEventListener('submit', (e) => {
+      document.getElementById('betaForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const code = document.getElementById('betaKeyInput').value.trim().toUpperCase();
         if (!code) return showBetaError('Iltimos, beta kalitni kiriting.');
 
-        const found = state.keys.find(k => k.code.toUpperCase() === code);
-        if (!found) return showBetaError('Bunday kalit topilmadi. Imlo xatosini tekshiring.');
-
-        const st = getKeyStatus(found);
-        if (st === 'disabled') return showBetaError('Bu kalit admin tomonidan bloklangan.');
-        if (st === 'expired') return showBetaError('Bu kalitning amal qilish muddati tugagan.');
-        if (st === 'exhausted') return showBetaError('Bu kalitdan maksimal martada foydalanib bo\'lingan.');
-
-        unlockedKeyId = found.id;
-        renderUnlockedKey(found);
-        showToast('Kalit tasdiqlandi');
+        const btn = e.target.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        try {
+          const r = await apiFetch({ method: 'POST', body: { action: 'redeem', code } });
+          if (!r.ok) {
+            return showBetaError(r.data.error || 'Kalitni tekshirib bo\'lmadi.');
+          }
+          unlockedData = r.data;
+          renderUnlocked(r.data, code);
+          showToast('Kalit tasdiqlandi');
+        } catch (err) {
+          showBetaError('Server bilan aloqa xatosi.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
-
-      function triggerDownload(platform, url) {
-        const k = state.keys.find(x => x.id === unlockedKeyId);
-        if (!k) return;
-        const st = getKeyStatus(k);
-        if (st !== 'active') {
-          showBetaError('Kalit limiti tugagan yoki bloklangan.');
-          return;
-        }
-        k.used += 1;
-        state.logs.unshift({
-          id: 'l' + Date.now(),
-          time: formatNow(),
-          code: k.code,
-          platform,
-          label: k.label || '-'
-        });
-        saveState();
-        renderUnlockedKey(k);
-        showToast(`${platform} yuklash boshlandi (${k.used}/${k.maxUses})`);
-        if (url && /^https?:\/\//i.test(url)) {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        }
-      }
 
       document.getElementById('downloadApkBtn').addEventListener('click', () => {
-        triggerDownload('Android APK', state.settings.apkUrl);
-      });
-      document.getElementById('downloadPcBtn').addEventListener('click', () => {
-        triggerDownload('PC versiya', state.settings.pcUrl);
+        if (!unlockedData?.apkUrl) {
+          showToast('Android APK hali yuklanmagan', true);
+          return;
+        }
+        window.location.href = unlockedData.apkUrl;
+        showToast('Android APK yuklash boshlandi');
       });
 
-      // Admin Login
-      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      document.getElementById('downloadPcBtn').addEventListener('click', () => {
+        if (!unlockedData?.pcUrl) {
+          showToast('PC versiya hali yuklanmagan', true);
+          return;
+        }
+        window.location.href = unlockedData.pcUrl;
+        showToast('PC versiya yuklash boshlandi');
+      });
+
+      async function loadAdminState() {
+        const r = await apiFetch({ method: 'GET', auth: true });
+        if (!r.ok) return r;
+        state.keys = Array.isArray(r.data.keys) ? r.data.keys : [];
+        state.logs = Array.isArray(r.data.logs) ? r.data.logs : [];
+        state.settings = Object.assign({}, state.settings, r.data.settings || {});
+        return r;
+      }
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const pass = document.getElementById('adminPassInput').value;
-        if (pass === ADMIN_PASS) {
+        const pass = document.getElementById('adminPassInput').value.trim();
+        if (!pass) return;
+        adminToken = pass;
+        const r = await loadAdminState();
+        if (r.ok) {
           isAdminAuthed = true;
           document.getElementById('adminLoginError').classList.add('hidden');
           document.getElementById('adminLoginBox').classList.add('hidden');
@@ -753,51 +734,48 @@
           renderAdmin();
           showToast('Admin panelga kirdingiz');
         } else {
+          adminToken = '';
+          isAdminAuthed = false;
           document.getElementById('adminLoginError').classList.remove('hidden');
         }
       });
 
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        adminToken = '';
         isAdminAuthed = false;
         document.getElementById('adminPassInput').value = '';
         document.getElementById('adminDashboard').classList.add('hidden');
         document.getElementById('adminLoginBox').classList.remove('hidden');
       });
 
-      // Admin Key Creation
       document.getElementById('randomKeyBtn').addEventListener('click', () => {
         document.getElementById('newKeyCode').value = randomKey();
       });
 
-      document.getElementById('createKeyForm').addEventListener('submit', (e) => {
+      document.getElementById('createKeyForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         let code = document.getElementById('newKeyCode').value.trim().toUpperCase();
         if (!code) code = randomKey();
-        if (state.keys.some(k => k.code.toUpperCase() === code)) {
-          showToast('Bu kalit allaqachon mavjud', true);
-          return;
-        }
         const label = document.getElementById('newKeyLabel').value.trim() || 'Tester';
         const maxUses = Math.max(1, parseInt(document.getElementById('newKeyMax').value, 10) || 1);
         const expiry = document.getElementById('newKeyExpiry').value || '';
 
-        state.keys.unshift({
-          id: 'k' + Date.now(),
-          code,
-          label,
-          maxUses,
-          used: 0,
-          expiry,
-          active: true
+        const r = await apiFetch({
+          method: 'POST',
+          auth: true,
+          body: { action: 'upsert', key: { code, label, maxUses, used: 0, expiry, active: true } }
         });
-        saveState();
+        if (!r.ok) {
+          showToast(r.data.error || 'Saqlab bo\'lmadi', true);
+          return;
+        }
+        await loadAdminState();
         document.getElementById('createKeyForm').reset();
         document.getElementById('newKeyMax').value = 2;
         renderAdmin();
         showToast(`Kalit yaratildi: ${code}`);
       });
 
-      // Admin Render
       function statusBadge(st) {
         if (st === 'active') return '<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">Faol</span>';
         if (st === 'exhausted') return '<span class="rounded-full bg-amberfx/15 px-2 py-0.5 text-[11px] font-medium text-amberfx">Tugagan</span>';
@@ -808,8 +786,8 @@
       function renderAdmin() {
         const total = state.keys.length;
         const active = state.keys.filter(k => getKeyStatus(k) === 'active').length;
-        const usedTotal = state.keys.reduce((s, k) => s + k.used, 0);
-        const remTotal = state.keys.reduce((s, k) => s + (getKeyStatus(k) === 'active' ? Math.max(0, k.maxUses - k.used) : 0), 0);
+        const usedTotal = state.keys.reduce((s, k) => s + (k.used || 0), 0);
+        const remTotal = state.keys.reduce((s, k) => s + (getKeyStatus(k) === 'active' ? Math.max(0, (k.maxUses || 1) - (k.used || 0)) : 0), 0);
 
         document.getElementById('statTotalKeys').textContent = total;
         document.getElementById('statActiveKeys').textContent = active;
@@ -841,14 +819,14 @@
                   </button>
                 </td>
                 <td class="py-3 pr-2 text-zinc-300">${k.label || '-'}</td>
-                <td class="py-3 pr-2 font-mono text-zinc-200">${k.used} / ${k.maxUses}</td>
+                <td class="py-3 pr-2 font-mono text-zinc-200">${k.used || 0} / ${k.maxUses || 1}</td>
                 <td class="py-3 pr-2 text-zinc-400">${k.expiry || 'Cheksiz'}</td>
                 <td class="py-3 pr-2">${statusBadge(st)}</td>
                 <td class="py-3 text-right">
                   <div class="inline-flex items-center gap-1">
-                    <button data-add-use="${k.id}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/10" title="+1 ruxsat">+1</button>
-                    <button data-toggle-key="${k.id}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] ${k.active ? 'text-amberfx hover:bg-amberfx/10' : 'text-emerald-300 hover:bg-emerald-500/10'}">${k.active ? 'Blok' : 'Yoqish'}</button>
-                    <button data-del-key="${k.id}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-rust hover:bg-red-500/10">O'chir</button>
+                    <button data-add-use="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/10" title="+1 ruxsat">+1</button>
+                    <button data-toggle-key="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] ${k.active !== false ? 'text-amberfx hover:bg-amberfx/10' : 'text-emerald-300 hover:bg-emerald-500/10'}">${k.active !== false ? 'Blok' : 'Yoqish'}</button>
+                    <button data-del-key="${k.code}" class="rounded-md border border-white/10 px-2 py-1 text-[11px] text-rust hover:bg-red-500/10">O'chir</button>
                   </div>
                 </td>
               </tr>
@@ -856,15 +834,13 @@
           }).join('');
         }
 
-        // Settings form populate
-        document.getElementById('setApkUrl').value = state.settings.apkUrl;
-        document.getElementById('setPcUrl').value = state.settings.pcUrl;
-        document.getElementById('setTirikUrl').value = state.settings.tirikchilikUrl;
-        document.getElementById('setItchUrl').value = state.settings.itchUrl;
-        document.getElementById('setCardNum').value = state.settings.cardNumber;
-        document.getElementById('setCardOwner').value = state.settings.cardOwner;
+        document.getElementById('setApkUrl').value = state.settings.apkUrl || '';
+        document.getElementById('setPcUrl').value = state.settings.pcUrl || '';
+        document.getElementById('setTirikUrl').value = state.settings.tirikchilikUrl || '';
+        document.getElementById('setItchUrl').value = state.settings.itchUrl || '';
+        document.getElementById('setCardNum').value = state.settings.cardNumber || '';
+        document.getElementById('setCardOwner').value = state.settings.cardOwner || '';
 
-        // Logs
         const logsEl = document.getElementById('logsList');
         if (!state.logs.length) {
           logsEl.innerHTML = '<p class="py-6 text-center text-zinc-500">Hozircha yuklab olishlar yo\'q</p>';
@@ -873,10 +849,9 @@
             <div class="flex items-center justify-between gap-2 rounded-xl border border-white/5 bg-black/40 px-3 py-2">
               <div>
                 <span class="font-mono text-amberfx">${l.code}</span>
-                <span class="ml-1.5 text-zinc-300">(${l.label})</span>
-                <span class="block text-[11px] text-zinc-500">${l.platform}</span>
+                <span class="ml-1.5 text-zinc-300">(${l.label || '-'})</span>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400">${l.time}</span>
+              <span class="font-mono text-[11px] text-zinc-400">${(l.at || l.time || '').replace('T', ' ').slice(0, 16)}</span>
             </div>
           `).join('');
         }
@@ -886,8 +861,7 @@
       document.getElementById('searchKeysInput').addEventListener('input', renderAdmin);
       document.getElementById('filterKeysSelect').addEventListener('change', renderAdmin);
 
-      // Event Delegation for Table Actions
-      document.getElementById('keysTableBody').addEventListener('click', (e) => {
+      document.getElementById('keysTableBody').addEventListener('click', async (e) => {
         const copyBtn = e.target.closest('[data-copy-code]');
         if (copyBtn) {
           copyText(copyBtn.dataset.copyCode, 'Kalit');
@@ -895,32 +869,38 @@
         }
         const addBtn = e.target.closest('[data-add-use]');
         if (addBtn) {
-          const k = state.keys.find(x => x.id === addBtn.dataset.addUse);
+          const k = state.keys.find(x => x.code === addBtn.dataset.addUse);
           if (k) {
-            k.maxUses += 1;
-            saveState();
-            renderAdmin();
-            showToast(`${k.code} limiti +1 oshirildi`);
+            const updated = Object.assign({}, k, { maxUses: (k.maxUses || 1) + 1 });
+            const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'upsert', key: updated } });
+            if (r.ok) {
+              await loadAdminState();
+              renderAdmin();
+              showToast(`${k.code} limiti +1 oshirildi`);
+            }
           }
           return;
         }
         const togBtn = e.target.closest('[data-toggle-key]');
         if (togBtn) {
-          const k = state.keys.find(x => x.id === togBtn.dataset.toggleKey);
+          const k = state.keys.find(x => x.code === togBtn.dataset.toggleKey);
           if (k) {
-            k.active = !k.active;
-            saveState();
-            renderAdmin();
-            showToast(k.active ? `${k.code} yoqildi` : `${k.code} bloklandi`);
+            const updated = Object.assign({}, k, { active: k.active === false });
+            const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'upsert', key: updated } });
+            if (r.ok) {
+              await loadAdminState();
+              renderAdmin();
+              showToast(updated.active ? `${k.code} yoqildi` : `${k.code} bloklandi`);
+            }
           }
           return;
         }
         const delBtn = e.target.closest('[data-del-key]');
         if (delBtn) {
-          const k = state.keys.find(x => x.id === delBtn.dataset.delKey);
+          const k = state.keys.find(x => x.code === delBtn.dataset.delKey);
           if (k) {
-            pendingDeleteId = k.id;
-            document.getElementById('confirmText').textContent = `"${k.code}" (${k.label}) kaliti butunlay o'chiriladi.`;
+            pendingDeleteCode = k.code;
+            document.getElementById('confirmText').textContent = `"${k.code}" (${k.label || '-'}) kaliti butunlay o'chiriladi.`;
             const modal = document.getElementById('confirmModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -929,42 +909,47 @@
       });
 
       function closeConfirmModal() {
-        pendingDeleteId = null;
+        pendingDeleteCode = null;
         const modal = document.getElementById('confirmModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
 
       document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirmModal);
-      document.getElementById('acceptConfirmBtn').addEventListener('click', () => {
-        if (pendingDeleteId) {
-          state.keys = state.keys.filter(k => k.id !== pendingDeleteId);
-          saveState();
-          renderAdmin();
-          showToast('Kalit o\'chirildi');
+      document.getElementById('acceptConfirmBtn').addEventListener('click', async () => {
+        if (pendingDeleteCode) {
+          const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'delete', code: pendingDeleteCode } });
+          if (r.ok) {
+            await loadAdminState();
+            renderAdmin();
+            showToast('Kalit o\'chirildi');
+          }
         }
         closeConfirmModal();
       });
 
-      // Settings save
-      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        state.settings.apkUrl = document.getElementById('setApkUrl').value.trim();
-        state.settings.pcUrl = document.getElementById('setPcUrl').value.trim();
-        state.settings.tirikchilikUrl = document.getElementById('setTirikUrl').value.trim();
-        state.settings.itchUrl = document.getElementById('setItchUrl').value.trim();
-        state.settings.cardNumber = document.getElementById('setCardNum').value.trim();
-        state.settings.cardOwner = document.getElementById('setCardOwner').value.trim();
-        saveState();
-        renderDonate();
-        showToast('Sozlamalar saqlandi');
+        const settings = {
+          apkUrl: document.getElementById('setApkUrl').value.trim(),
+          pcUrl: document.getElementById('setPcUrl').value.trim(),
+          tirikchilikUrl: document.getElementById('setTirikUrl').value.trim(),
+          itchUrl: document.getElementById('setItchUrl').value.trim(),
+          cardNumber: document.getElementById('setCardNum').value.trim(),
+          cardOwner: document.getElementById('setCardOwner').value.trim()
+        };
+        const r = await apiFetch({ method: 'POST', auth: true, body: { action: 'settings', settings } });
+        if (r.ok) {
+          state.settings = settings;
+          renderDonate();
+          showToast('Sozlamalar serverga saqlandi');
+        } else {
+          showToast(r.data.error || 'Saqlab bo\'lmadi', true);
+        }
       });
 
       document.getElementById('clearLogsBtn').addEventListener('click', () => {
-        state.logs = [];
-        saveState();
-        renderAdmin();
-        showToast('Jurnal tozalandi');
+        showToast('Server jurnali xavfsizlik uchun avtomatik 100 ta yozuvgacha saqlanadi');
       });
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
@@ -980,7 +965,6 @@
         showToast('JSON eksport qilindi');
       });
 
-      // Init
       renderDonate();
       if (window.lucide) lucide.createIcons();
     })();
