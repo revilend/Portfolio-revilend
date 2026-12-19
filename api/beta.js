@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         const rel = await relRes.json();
         const assets = Array.isArray(rel.assets) ? rel.assets : [];
         const apkAsset = assets.find((a) => a.name.toLowerCase().endsWith('.apk'));
-        const pcAsset = assets.find((a) => /\.(zip|exe)$/i.test(a.name));
+        const pcAsset = assets.find((a) => /\.(zip|exe)$/i.test(a.name) && !/console/i.test(a.name));
 
         if (apkAsset) {
           const t = crypto.randomBytes(24).toString('hex');
