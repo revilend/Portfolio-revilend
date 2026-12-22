@@ -97,13 +97,13 @@ export default async function handler(req, res) {
 
         if (apkAsset) {
           const t = crypto.randomBytes(24).toString('hex');
-          await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ assetId: apkAsset.id }), 'EX', '300');
+          await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ assetId: apkAsset.id }), 'EX', '3600');
           apkTicketUrl = `/api/beta?download=${t}`;
           assetCount += 1;
         }
         if (pcAsset) {
           const t = crypto.randomBytes(24).toString('hex');
-          await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ assetId: pcAsset.id }), 'EX', '300');
+          await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ assetId: pcAsset.id }), 'EX', '3600');
           pcTicketUrl = `/api/beta?download=${t}`;
           assetCount += 1;
         }
@@ -116,12 +116,12 @@ export default async function handler(req, res) {
       const settings = sRes?.result ? JSON.parse(sRes.result) : {};
       if (settings.apkUrl) {
         const t = crypto.randomBytes(24).toString('hex');
-        await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ fallbackUrl: settings.apkUrl }), 'EX', '300');
+        await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ fallbackUrl: settings.apkUrl }), 'EX', '3600');
         apkTicketUrl = `/api/beta?download=${t}`;
       }
       if (settings.pcUrl) {
         const t = crypto.randomBytes(24).toString('hex');
-        await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ fallbackUrl: settings.pcUrl }), 'EX', '300');
+        await redis('SET', `zulmat_beta:dl:${t}`, JSON.stringify({ fallbackUrl: settings.pcUrl }), 'EX', '3600');
         pcTicketUrl = `/api/beta?download=${t}`;
       }
     }
@@ -140,7 +140,7 @@ export default async function handler(req, res) {
       label: key.label || 'Beta Tester',
       used: key.used,
       maxUses: key.maxUses,
-      expiresInSeconds: 300,
+      expiresInSeconds: 3600,
       apkUrl: apkTicketUrl,
       pcUrl: pcTicketUrl,
     });

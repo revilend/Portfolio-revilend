@@ -236,7 +236,7 @@
             <div class="mt-5 grid gap-3 sm:grid-cols-2">
               <button id="downloadApkBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-black hover:bg-emerald-400">
                 <i data-lucide="download" class="h-4 w-4"></i>
-                Android (.apk) ~247 MB
+                Android (.apk) ~532 MB
               </button>
               <button id="downloadPcBtn" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">
                 <i data-lucide="monitor" class="h-4 w-4"></i>
@@ -662,7 +662,7 @@
         document.getElementById('unlockedUsageBadge').textContent = `${d.used} / ${d.maxUses} ishlatilgan`;
         document.getElementById('unlockedOwnerText').textContent = `Tester: ${d.label || 'Beta Tester'} (${code})`;
         document.getElementById('unlockedExpiryText').textContent = d.apkUrl || d.pcUrl
-          ? 'Yuklash havolasi 5 daqiqa amal qiladi'
+          ? 'Yuklash havolasi 60 daqiqa amal qiladi'
           : 'Hozircha beta fayl yuklanmagan';
       }
 
