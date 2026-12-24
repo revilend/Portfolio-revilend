@@ -42,7 +42,7 @@ function cleanStr(v, maxLen) {
   return String(v || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, maxLen);
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   try {
