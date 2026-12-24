@@ -17,7 +17,7 @@ import {
 import ProjectShot from './ProjectShot.jsx';
 import { projects } from '../data/projects.js';
 
-const RELEASE_TIMESTAMP = new Date('2026-12-25T00:00:00+05:00').getTime();
+const RELEASE_TIMESTAMP = new Date('2026-12-25T20:00:00+05:00').getTime();
 
 function getCountdown() {
   const diff = Math.max(0, RELEASE_TIMESTAMP - Date.now());
