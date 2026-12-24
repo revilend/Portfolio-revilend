@@ -279,16 +279,6 @@
         </div>
 
         <button id="btnToggleReviewForm" data-i18n="writeReview" type="button" class="text-[13.5px] font-medium text-[#A8C7FA] hover:underline">Sharh yozing</button>
-
-        <!-- Inline Review Composer -->
-        <form id="reviewForm" class="hidden space-y-3 p-4 rounded-2xl bg-[#1B1D22] border border-[#2C2F36]">
-          <input id="revName" type="text" maxlength="32" placeholder="Ismingiz" class="w-full px-3.5 py-2.5 rounded-xl bg-[#121316] border border-[#2C2F36] text-sm text-[#E3E3E3] placeholder-[#7B8088] focus:outline-none focus:border-[#A8C7FA]" required />
-          <textarea id="revText" rows="3" maxlength="260" placeholder="ZULMAT 2.0 haqida fikringizni yozing..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#121316] border border-[#2C2F36] text-sm text-[#E3E3E3] placeholder-[#7B8088] focus:outline-none focus:border-[#A8C7FA] resize-none" required></textarea>
-          <div class="flex items-center justify-end gap-2">
-            <button id="btnCancelReview" data-i18n="btnCancel" type="button" class="px-4 py-2 rounded-full text-xs font-medium text-[#9AA0A6] hover:bg-[#252830]">Bekor qilish</button>
-            <button type="submit" data-i18n="btnSubmit" class="play-pill px-5 py-2 rounded-full text-xs font-semibold">Yuborish</button>
-          </div>
-        </form>
       </section>
 
       <div class="h-px bg-[#2C2F36]"></div>
@@ -462,6 +452,48 @@
   </div>
 
   <!-- Toast Notification -->
+    <!-- Full-Screen Google Play Review Composer -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-[#131314] flex flex-col">
+    <header class="h-14 px-2 sm:px-4 border-b border-[#2C2F36] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnCancelReview" type="button" aria-label="Close" class="w-10 h-10 rounded-full flex items-center justify-center text-[#E3E3E3] hover:bg-[#252830] shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <img src="./img/icon.jpg" alt="ZULMAT 2.0" class="w-9 h-9 rounded-lg object-cover border border-[#2C2F36] shrink-0" />
+        <div class="min-w-0">
+          <div class="text-[15px] font-medium text-[#F1F3F4] truncate leading-tight">ZULMAT 2.0</div>
+          <div data-i18n="revModalSub" class="text-[12px] text-[#9AA0A6] truncate leading-tight">Fikr-mulohaza yozish</div>
+        </div>
+      </div>
+      <button id="btnPostReview" type="button" data-i18n="btnSubmit" class="px-3.5 py-2 rounded-full text-[14px] font-medium text-[#5F6368] transition shrink-0">Yuborish</button>
+    </header>
+
+    <form id="reviewForm" class="flex-1 overflow-y-auto px-5 pt-5 pb-8 max-w-[520px] w-full mx-auto space-y-6">
+      <div class="flex items-start gap-3.5">
+        <div id="revAvatarPreview" class="w-10 h-10 rounded-full bg-[#7C3AED] flex items-center justify-center text-sm font-bold text-white shrink-0 mt-0.5">ZU</div>
+        <div class="flex-1 min-w-0 space-y-1.5">
+          <input id="revName" type="text" maxlength="40" placeholder="Ismingiz" class="w-full bg-transparent border-b border-[#3C4043] focus:border-[#A8C7FA] pb-1 text-[15px] font-medium text-[#F1F3F4] placeholder-[#7B8088] focus:outline-none" required />
+          <p data-i18n="revPublicNote" class="text-[12.5px] leading-snug text-[#9AA0A6]">Sharhlar hamma uchun ochiq bo‘ladi hamda unda yozgan ismingiz ko‘rinadi.</p>
+        </div>
+      </div>
+
+      <div id="modalStarPicker" class="flex items-center justify-between px-2 py-1">
+        <button type="button" data-star="1" aria-label="1 star" class="p-1 text-[#5F6368] hover:scale-110 transition"><i data-lucide="star" class="w-9 h-9"></i></button>
+        <button type="button" data-star="2" aria-label="2 stars" class="p-1 text-[#5F6368] hover:scale-110 transition"><i data-lucide="star" class="w-9 h-9"></i></button>
+        <button type="button" data-star="3" aria-label="3 stars" class="p-1 text-[#5F6368] hover:scale-110 transition"><i data-lucide="star" class="w-9 h-9"></i></button>
+        <button type="button" data-star="4" aria-label="4 stars" class="p-1 text-[#5F6368] hover:scale-110 transition"><i data-lucide="star" class="w-9 h-9"></i></button>
+        <button type="button" data-star="5" aria-label="5 stars" class="p-1 text-[#5F6368] hover:scale-110 transition"><i data-lucide="star" class="w-9 h-9"></i></button>
+      </div>
+
+      <div>
+        <textarea id="revText" rows="5" maxlength="500" placeholder="Fikr-mulohazangizni yozing (majburiy)" class="w-full px-3.5 py-3 rounded-lg bg-transparent border border-[#5F6368] focus:border-[#A8C7FA] focus:border-2 text-[15px] text-[#F1F3F4] placeholder-[#9AA0A6] focus:outline-none resize-none leading-relaxed" required></textarea>
+        <div class="flex justify-end mt-1.5">
+          <span id="revCharCount" class="text-[12px] text-[#9AA0A6] tabular-nums">0/500</span>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#30333B] text-[#F1F3F4] text-[13px] font-medium shadow-xl border border-[#3F434D] whitespace-nowrap"></div>
 
   <script>
@@ -493,7 +525,9 @@
         rateSub: "Fikringizni boshqa o‘yinchilar bilan ulashing",
         writeReview: "Sharh yozing",
         phName: "Ismingiz (masalan, Sardor)",
-        phReview: "ZULMAT 2.0 haqida fikringizni yozing...",
+        phReview: "Fikr-mulohazangizni yozing (majburiy)",
+        revModalSub: "Fikr-mulohaza yozish",
+        revPublicNote: "Sharhlar hamma uchun ochiq bo‘ladi hamda unda yozgan ismingiz ko‘rinadi.",
         btnCancel: "Bekor qilish",
         btnSubmit: "Yuborish",
         reviewsHeading: "Baho va sharhlar",
@@ -567,7 +601,9 @@
         rateSub: "Tell other players what you think",
         writeReview: "Write a review",
         phName: "Your name (e.g., Alex)",
-        phReview: "Share your thoughts about ZULMAT 2.0...",
+        phReview: "Describe your experience (required)",
+        revModalSub: "Write a review",
+        revPublicNote: "Reviews are public and show the name you enter above.",
         btnCancel: "Cancel",
         btnSubmit: "Post",
         reviewsHeading: "Ratings and reviews",
@@ -641,7 +677,9 @@
         rateSub: "Поделитесь впечатлениями с другими игроками",
         writeReview: "Написать отзыв",
         phName: "Ваше имя (например, Тимур)",
-        phReview: "Напишите отзыв о ZULMAT 2.0...",
+        phReview: "Опишите ваши впечатления (обязательно)",
+        revModalSub: "Написать отзыв",
+        revPublicNote: "Отзывы общедоступны и отображаются с указанным выше именем.",
         btnCancel: "Отмена",
         btnSubmit: "Отправить",
         reviewsHeading: "Оценки и отзывы",
@@ -715,7 +753,9 @@
         rateSub: "Düşüncelerinizi diğer oyuncularla paylaşın",
         writeReview: "Yorum yazın",
         phName: "Adınız (ör. Kerem)",
-        phReview: "ZULMAT 2.0 hakkındaki görüşlerinizi yazın...",
+        phReview: "Deneyiminizi anlatın (zorunlu)",
+        revModalSub: "Yorum yaz",
+        revPublicNote: "Yorumlar herkese açıktır ve yukarıda girdiğiniz adla görünür.",
         btnCancel: "İptal",
         btnSubmit: "Gönder",
         reviewsHeading: "Puanlar ve yorumlar",
@@ -1018,7 +1058,7 @@
 
     function updateStarPicker(n) {
       state.selectedStars = n;
-      document.querySelectorAll("#starPicker button").forEach((btn) => {
+      document.querySelectorAll("#starPicker button, #modalStarPicker button").forEach((btn) => {
         const v = Number(btn.dataset.star);
         const svg = btn.querySelector("svg");
         if (v <= n) {
@@ -1031,6 +1071,46 @@
           if (svg) svg.setAttribute("fill", "none");
         }
       });
+      syncReviewComposerState();
+    }
+
+    function syncReviewComposerState() {
+      const name = ($("revName")?.value || "").trim();
+      const text = ($("revText")?.value || "").trim();
+      const len = ($("revText")?.value || "").length;
+      if ($("revCharCount")) $("revCharCount").textContent = `${len}/500`;
+      if ($("revAvatarPreview")) {
+        const ini = name.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase().slice(0, 2);
+        $("revAvatarPreview").textContent = ini || "ZU";
+      }
+      const btn = $("btnPostReview");
+      if (btn) {
+        const ready = name.length > 0 && text.length > 0 && state.selectedStars > 0;
+        btn.classList.toggle("text-[#A8C7FA]", ready);
+        btn.classList.toggle("font-semibold", ready);
+        btn.classList.toggle("text-[#5F6368]", !ready);
+      }
+    }
+
+    function openReviewModal(stars) {
+      if (stars) updateStarPicker(stars);
+      else if (state.selectedStars === 0) updateStarPicker(5);
+      try {
+        const savedName = localStorage.getItem("zulmat_reviewer_name");
+        if (savedName && !$("revName").value) $("revName").value = savedName;
+      } catch (e) {}
+      syncReviewComposerState();
+      $("reviewModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => {
+        if ($("revName").value.trim()) $("revText").focus();
+        else $("revName").focus();
+      }, 60);
+    }
+
+    function closeReviewModal() {
+      $("reviewModal").classList.add("hidden");
+      document.body.style.overflow = "";
     }
 
     function openLightbox(idx) {
@@ -1099,17 +1179,23 @@
     $("btnLbNext").addEventListener("click", () => openLightbox(state.lbIndex + 1));
 
     document.querySelectorAll("#starPicker button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        updateStarPicker(Number(btn.dataset.star));
-        $("reviewForm").classList.remove("hidden");
-      });
+      btn.addEventListener("click", () => openReviewModal(Number(btn.dataset.star)));
+    });
+    document.querySelectorAll("#modalStarPicker button").forEach((btn) => {
+      btn.addEventListener("click", () => updateStarPicker(Number(btn.dataset.star)));
     });
 
-    $("btnToggleReviewForm").addEventListener("click", () => {
-      if (state.selectedStars === 0) updateStarPicker(5);
-      $("reviewForm").classList.toggle("hidden");
+    $("btnToggleReviewForm").addEventListener("click", () => openReviewModal(state.selectedStars || 5));
+    $("btnCancelReview").addEventListener("click", closeReviewModal);
+    $("revName").addEventListener("input", syncReviewComposerState);
+    $("revText").addEventListener("input", syncReviewComposerState);
+    $("btnPostReview").addEventListener("click", () => {
+      const name = $("revName").value.trim();
+      const text = $("revText").value.trim();
+      if (!name) { $("revName").focus(); return; }
+      if (!text) { $("revText").focus(); return; }
+      $("reviewForm").requestSubmit();
     });
-    $("btnCancelReview").addEventListener("click", () => $("reviewForm").classList.add("hidden"));
 
     $("reviewForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1134,9 +1220,10 @@
         helpful: 0,
         voted: null
       };
-      $("revName").value = "";
+      try { localStorage.setItem("zulmat_reviewer_name", name); } catch (err) {}
       $("revText").value = "";
-      $("reviewForm").classList.add("hidden");
+      syncReviewComposerState();
+      closeReviewModal();
 
       try {
         const res = await fetch("/api/reviews", {
