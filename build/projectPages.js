@@ -82,19 +82,6 @@ export function projectPages({
             cardExtension,
           }),
         });
-
-        if (project.id === 'zulmat') {
-          this.emitFile({
-            type: 'asset',
-            fileName: 'zulmat/index.html',
-            source: renderProjectHtml(shell.source, project, {
-              site,
-              cardsDirectory,
-              cardExtension,
-              pathOverride: '/zulmat/',
-            }),
-          });
-        }
       }
     },
   };

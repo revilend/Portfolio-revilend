@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>ZULMAT 2.0 — REVILEND STUDIOS</title>
+  <meta name="description" content="O‘zbekistonda yaratilgan oflayn 3D Backrooms survival-horror o‘yini — Android va Windows PC." />
+  <meta property="og:title" content="ZULMAT 2.0 — REVILEND STUDIOS" />
+  <meta property="og:description" content="Oflayn 3D Backrooms survival-horror o‘yini — 9 ta bosqich, 100% bepul, reklamasiz." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://revilend.uz/zulmat/" />
+  <meta property="og:image" content="https://revilend.uz/og/zulmat.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -160,7 +167,36 @@
           </button>
         </div>
 
-        <button id="btnInstall" type="button" class="play-pill w-full h-11 rounded-full font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-sm">
+        <!-- Release Countdown (auto-hides on 2026-12-25 00:00 +05:00) -->
+      <div id="countdownBox" class="hidden rounded-2xl bg-[#1B1D22] border border-[#2C2F36] p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-[11.5px] font-medium text-[#9AA0A6]">
+          <span class="flex items-center gap-1.5 text-[#A8C7FA]">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span data-i18n="cdLabel">Yuklab olish ochilishigacha</span>
+          </span>
+          <span class="text-[#E3E3E3]">25.12.2026 • 00:00</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-xl bg-[#131314] border border-[#2C2F36] py-2">
+            <div id="cdDays" class="text-[20px] font-bold tracking-tight text-[#A8C7FA] tabular-nums">00</div>
+            <div data-i18n="cdDays" class="text-[10px] uppercase tracking-wider text-[#9AA0A6] mt-0.5">Kun</div>
+          </div>
+          <div class="rounded-xl bg-[#131314] border border-[#2C2F36] py-2">
+            <div id="cdHours" class="text-[20px] font-bold tracking-tight text-[#A8C7FA] tabular-nums">00</div>
+            <div data-i18n="cdHours" class="text-[10px] uppercase tracking-wider text-[#9AA0A6] mt-0.5">Soat</div>
+          </div>
+          <div class="rounded-xl bg-[#131314] border border-[#2C2F36] py-2">
+            <div id="cdMins" class="text-[20px] font-bold tracking-tight text-[#A8C7FA] tabular-nums">00</div>
+            <div data-i18n="cdMins" class="text-[10px] uppercase tracking-wider text-[#9AA0A6] mt-0.5">Daqiqa</div>
+          </div>
+          <div class="rounded-xl bg-[#131314] border border-[#2C2F36] py-2">
+            <div id="cdSecs" class="text-[20px] font-bold tracking-tight text-[#F1F3F4] tabular-nums">00</div>
+            <div data-i18n="cdSecs" class="text-[10px] uppercase tracking-wider text-[#9AA0A6] mt-0.5">Soniya</div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnInstall" type="button" class="play-pill w-full h-11 rounded-full font-semibold text-[14.5px] flex items-center justify-center gap-2 shadow-sm">
           <span id="installBtnText">O‘rnatish • Android APK (526 MB)</span>
         </button>
 
@@ -439,6 +475,10 @@
         releaseDateShort: "25-dek",
         releaseLabel: "2026 Reliz",
         installAndroid: "O‘rnatish • Android APK (526 MB)",
+        installLocked: "Yuklab olish 25-dekabrda ochiladi",
+        cdLabel: "Yuklab olish ochilishigacha",
+        cdDays: "Kun", cdHours: "Soat", cdMins: "Daqiqa", cdSecs: "Soniya",
+        toastLocked: "Reliz 25-dekabr 00:00 da ochiladi",
         installWindows: "Yuklab olish • Windows PC (600 MB)",
         verifiedBadge: "REVILEND imzosi bilan tasdiqlangan",
         slide0Title: "CHEKSIZ SARIQ LABIRINT",
@@ -509,6 +549,10 @@
         releaseDateShort: "Dec 25",
         releaseLabel: "2026 Release",
         installAndroid: "Install • Android APK (526 MB)",
+        installLocked: "Downloads open on Dec 25",
+        cdLabel: "Countdown to launch",
+        cdDays: "Days", cdHours: "Hours", cdMins: "Min", cdSecs: "Sec",
+        toastLocked: "Release opens Dec 25 at 00:00 (UZT)",
         installWindows: "Download • Windows PC (600 MB)",
         verifiedBadge: "Verified with official REVILEND signature",
         slide0Title: "ENDLESS YELLOW LABYRINTH",
@@ -579,6 +623,10 @@
         releaseDateShort: "25 дек",
         releaseLabel: "Релиз 2026",
         installAndroid: "Установить • Android APK (526 MB)",
+        installLocked: "Загрузка откроется 25 декабря",
+        cdLabel: "До открытия загрузки",
+        cdDays: "Дней", cdHours: "Часов", cdMins: "Мин", cdSecs: "Сек",
+        toastLocked: "Релиз откроется 25 декабря в 00:00",
         installWindows: "Скачать • Windows PC (600 MB)",
         verifiedBadge: "Подписано официальным ключом REVILEND",
         slide0Title: "БЕСКОНЕЧНЫЙ ЖЁЛТЫЙ ЛАБИРИНТ",
@@ -649,6 +697,10 @@
         releaseDateShort: "25 Ara",
         releaseLabel: "2026 Çıkış",
         installAndroid: "Yükle • Android APK (526 MB)",
+        installLocked: "İndirme 25 Aralık’ta açılıyor",
+        cdLabel: "İndirme açılışına kalan süre",
+        cdDays: "Gün", cdHours: "Saat", cdMins: "Dk", cdSecs: "Sn",
+        toastLocked: "Sürüm 25 Aralık 00:00’da açılıyor",
         installWindows: "İndir • Windows PC (600 MB)",
         verifiedBadge: "Resmi REVILEND imzası ile doğrulandı",
         slide0Title: "SONSUZ SARI LABİRENT",
@@ -812,10 +864,50 @@
 
       $("statSize").textContent = isAndroid ? "526 MB" : "600 MB";
       $("statPlatformLabel").textContent = isAndroid ? "Android APK" : "Windows EXE";
-      $("installBtnText").textContent = isAndroid ? d.installAndroid : d.installWindows;
+      const btn = $("btnInstall");
+      if (isReleaseLocked()) {
+        $("installBtnText").textContent = "🔒 " + d.installLocked;
+        btn.classList.remove("play-pill");
+        btn.classList.add("bg-[#22252C]", "text-[#9AA0A6]", "border", "border-[#3C4043]");
+      } else {
+        $("installBtnText").textContent = isAndroid ? d.installAndroid : d.installWindows;
+        btn.classList.add("play-pill");
+        btn.classList.remove("bg-[#22252C]", "text-[#9AA0A6]", "border", "border-[#3C4043]");
+      }
+    }
+
+    const RELEASE_TS = Date.parse("2026-12-25T00:00:00+05:00");
+    function isReleaseLocked() {
+      return Date.now() < RELEASE_TS;
+    }
+
+    function tickCountdown() {
+      const box = $("countdownBox");
+      const diff = RELEASE_TS - Date.now();
+      if (diff <= 0) {
+        if (box && !box.classList.contains("hidden")) {
+          box.classList.add("hidden");
+          renderPlatform();
+        }
+        return;
+      }
+      if (box) box.classList.remove("hidden");
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      $("cdDays").textContent = String(d).padStart(2, "0");
+      $("cdHours").textContent = String(h).padStart(2, "0");
+      $("cdMins").textContent = String(m).padStart(2, "0");
+      $("cdSecs").textContent = String(s).padStart(2, "0");
     }
 
     function openDownloadModal() {
+      if (isReleaseLocked()) {
+        showToast(t().toastLocked);
+        return;
+      }
       const d = t();
       const isAndroid = state.platform === "android";
       $("dlTitle").textContent = isAndroid ? "ZULMAT 2.0 • Android APK" : "ZULMAT 2.0 • Windows PC";
@@ -1109,6 +1201,8 @@
 
     lucide.createIcons();
     applyLanguage();
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
     loadServerReviews();
   </script>
 </body>
