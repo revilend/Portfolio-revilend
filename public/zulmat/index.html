@@ -572,6 +572,12 @@
         toastLink: "Havola nusxalandi: revilend.uz/zulmat",
         toastBeta: "Beta havolasi nusxalandi!",
         toastRevAdded: "Sharhingiz qo‘shildi! Rahmat.",
+        toastRevEdited: "Sharhingiz yangilandi!",
+        toastRevDeleted: "Sharhingiz o‘chirildi",
+        editBtn: "Tahrirlash",
+        deleteBtn: "O‘chirish",
+        editedTag: "tahrirlandi",
+        confirmDelete: "Sharhingizni o‘chirmoqchimisiz?",
         toastLang: "Til o‘zgartirildi: O‘zbekcha"
       },
       en: {
@@ -648,6 +654,12 @@
         toastLink: "Link copied: revilend.uz/zulmat",
         toastBeta: "Beta link copied!",
         toastRevAdded: "Review posted! Thank you.",
+        toastRevEdited: "Your review has been updated!",
+        toastRevDeleted: "Your review was deleted",
+        editBtn: "Edit",
+        deleteBtn: "Delete",
+        editedTag: "edited",
+        confirmDelete: "Delete your review?",
         toastLang: "Language switched to English"
       },
       ru: {
@@ -724,6 +736,12 @@
         toastLink: "Ссылка скопирована: revilend.uz/zulmat",
         toastBeta: "Ссылка на бету скопирована!",
         toastRevAdded: "Отзыв опубликован! Спасибо.",
+        toastRevEdited: "Ваш отзыв обновлён!",
+        toastRevDeleted: "Ваш отзыв удалён",
+        editBtn: "Изменить",
+        deleteBtn: "Удалить",
+        editedTag: "изменено",
+        confirmDelete: "Удалить ваш отзыв?",
         toastLang: "Язык изменён: Русский"
       },
       tr: {
@@ -800,6 +818,12 @@
         toastLink: "Bağlantı kopyalandı: revilend.uz/zulmat",
         toastBeta: "Beta bağlantısı kopyalandı!",
         toastRevAdded: "Yorumunuz eklendi! Teşekkürler.",
+        toastRevEdited: "Yorumunuz güncellendi!",
+        toastRevDeleted: "Yorumunuz silindi",
+        editBtn: "Düzenle",
+        deleteBtn: "Sil",
+        editedTag: "düzenlendi",
+        confirmDelete: "Yorumunuzu silmek istiyor musunuz?",
         toastLang: "Dil değiştirildi: Türkçe"
       }
     };
@@ -976,6 +1000,13 @@
       try { localStorage.setItem("zulmat_review_votes", JSON.stringify(map)); } catch (e) {}
     }
 
+    function getMyReviewTokens() {
+      try { return JSON.parse(localStorage.getItem("zulmat_my_reviews_v1") || "{}"); } catch (e) { return {}; }
+    }
+    function setMyReviewTokens(map) {
+      try { localStorage.setItem("zulmat_my_reviews_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
     async function loadServerReviews() {
       try {
         const res = await fetch("/api/reviews", { cache: "no-store" });
@@ -1040,7 +1071,13 @@
               <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:${escHtml(r.color)}">${escHtml(r.initials)}</div>
               <span class="text-[13.5px] font-medium text-[#F1F3F4]">${escHtml(r.name)}</span>
             </div>
-            <span class="text-[11.5px] text-[#9AA0A6]">${escHtml(r.date)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11.5px] text-[#9AA0A6]">${escHtml(r.date)}${r.edited ? ' • ' + escHtml(d.editedTag) : ''}</span>
+              ${getMyReviewTokens()[r.id] ? `
+                <button type="button" data-edit="${r.id}" class="text-[11.5px] font-medium text-[#A8C7FA] hover:underline px-1">${escHtml(d.editBtn)}</button>
+                <button type="button" data-delete="${r.id}" class="text-[11.5px] font-medium text-[#F28B82] hover:underline px-1">${escHtml(d.deleteBtn)}</button>
+              ` : ''}
+            </div>
           </div>
           <div class="flex items-center gap-1">${starsHtml}</div>
           <p class="text-[13.5px] leading-relaxed text-[#C4C7C5]">${escHtml(revText)}</p>
@@ -1092,13 +1129,21 @@
       }
     }
 
-    function openReviewModal(stars) {
-      if (stars) updateStarPicker(stars);
-      else if (state.selectedStars === 0) updateStarPicker(5);
-      try {
-        const savedName = localStorage.getItem("zulmat_reviewer_name");
-        if (savedName && !$("revName").value) $("revName").value = savedName;
-      } catch (e) {}
+    function openReviewModal(stars, editRev) {
+      if (editRev) {
+        state.editingReviewId = editRev.id;
+        updateStarPicker(editRev.rating || 5);
+        $("revName").value = editRev.name || "";
+        $("revText").value = editRev.text || "";
+      } else {
+        state.editingReviewId = null;
+        if (stars) updateStarPicker(stars);
+        else if (state.selectedStars === 0) updateStarPicker(5);
+        try {
+          const savedName = localStorage.getItem("zulmat_reviewer_name");
+          if (savedName && !$("revName").value) $("revName").value = savedName;
+        } catch (e) {}
+      }
       syncReviewComposerState();
       $("reviewModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -1109,6 +1154,7 @@
     }
 
     function closeReviewModal() {
+      state.editingReviewId = null;
       $("reviewModal").classList.add("hidden");
       document.body.style.overflow = "";
     }
@@ -1202,6 +1248,48 @@
       const name = $("revName").value.trim().slice(0, 40);
       const text = $("revText").value.trim().slice(0, 500);
       if (!name || !text) return;
+      const rating = state.selectedStars || 5;
+      const editingId = state.editingReviewId;
+      try { localStorage.setItem("zulmat_reviewer_name", name); } catch (err) {}
+      $("revText").value = "";
+      syncReviewComposerState();
+      closeReviewModal();
+
+      if (editingId) {
+        const tokens = getMyReviewTokens();
+        const editToken = tokens[editingId];
+        try {
+          const res = await fetch("/api/reviews", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: editingId, editToken, name, text, rating })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.reviews)) {
+              const votes = getVotedMap();
+              state.reviews = data.reviews.map((r) => ({ ...r, voted: votes[r.id] || null }));
+              saveReviews();
+              renderReviews();
+              showToast(t().toastRevEdited);
+              return;
+            }
+          }
+        } catch (err) {}
+        const target = state.reviews.find((r) => r.id === editingId);
+        if (target) {
+          target.name = name;
+          target.initials = name.split(/\s+/).map((w) => w[0]).join("").toUpperCase().slice(0, 2) || "ZU";
+          target.text = text;
+          target.rating = rating;
+          target.edited = true;
+          saveReviews();
+          renderReviews();
+          showToast(t().toastRevEdited);
+        }
+        return;
+      }
+
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, "0");
       const mm = String(now.getMonth() + 1).padStart(2, "0");
@@ -1214,25 +1302,26 @@
         name,
         initials: initials || "ZU",
         color,
-        rating: state.selectedStars || 5,
+        rating,
         date: `${dd}/${mm}/${yy}`,
         text,
         helpful: 0,
         voted: null
       };
-      try { localStorage.setItem("zulmat_reviewer_name", name); } catch (err) {}
-      $("revText").value = "";
-      syncReviewComposerState();
-      closeReviewModal();
 
       try {
         const res = await fetch("/api/reviews", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, text, rating: localRev.rating, color })
+          body: JSON.stringify({ name, text, rating, color })
         });
         if (res.ok) {
           const data = await res.json();
+          if (data && data.review && data.editToken) {
+            const tokens = getMyReviewTokens();
+            tokens[data.review.id] = data.editToken;
+            setMyReviewTokens(tokens);
+          }
           if (data && Array.isArray(data.reviews)) {
             const votes = getVotedMap();
             state.reviews = data.reviews.map((r) => ({ ...r, voted: votes[r.id] || null }));
@@ -1244,13 +1333,56 @@
         }
       } catch (err) {}
 
+      const tokens = getMyReviewTokens();
+      tokens[localRev.id] = "local";
+      setMyReviewTokens(tokens);
       state.reviews.unshift(localRev);
       saveReviews();
       renderReviews();
       showToast(t().toastRevAdded);
     });
 
-    $("reviewsList").addEventListener("click", (e) => {
+    $("reviewsList").addEventListener("click", async (e) => {
+      const editBtn = e.target.closest("button[data-edit]");
+      if (editBtn) {
+        const rev = state.reviews.find((r) => r.id === editBtn.dataset.edit);
+        if (rev) openReviewModal(rev.rating, rev);
+        return;
+      }
+      const delBtn = e.target.closest("button[data-delete]");
+      if (delBtn) {
+        const id = delBtn.dataset.delete;
+        if (!confirm(t().confirmDelete)) return;
+        const tokens = getMyReviewTokens();
+        const editToken = tokens[id];
+        try {
+          const res = await fetch("/api/reviews", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, editToken })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            delete tokens[id];
+            setMyReviewTokens(tokens);
+            if (data && Array.isArray(data.reviews)) {
+              const votes = getVotedMap();
+              state.reviews = data.reviews.map((r) => ({ ...r, voted: votes[r.id] || null }));
+              saveReviews();
+              renderReviews();
+              showToast(t().toastRevDeleted);
+              return;
+            }
+          }
+        } catch (err) {}
+        delete tokens[id];
+        setMyReviewTokens(tokens);
+        state.reviews = state.reviews.filter((r) => r.id !== id);
+        saveReviews();
+        renderReviews();
+        showToast(t().toastRevDeleted);
+        return;
+      }
       const btn = e.target.closest("button[data-vote]");
       if (!btn) return;
       const rev = state.reviews.find((r) => r.id === btn.dataset.id);
