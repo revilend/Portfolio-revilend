@@ -948,6 +948,10 @@
     }
 
     function tickCountdown() {
+    var _e = document.getElementById("cdDays");
+    while (_e && _e !== document.body && _e.textContent.indexOf("20:00") === -1) _e = _e.parentElement;
+    if (_e && _e !== document.body) _e.style.display = "none";
+    return;
       const box = $("countdownBox");
       const diff = RELEASE_TS - Date.now();
       if (diff <= 0) {
