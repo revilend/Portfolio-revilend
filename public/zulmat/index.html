@@ -986,7 +986,7 @@
       $("dlMeta").textContent = isAndroid ? "ZULMAT.2.0.apk • 566 MB • arm64-v8a" : "ZULMAT.2.0.exe • 643 MB • 64-bit";
       $("dlSteps").innerHTML = isAndroid ? d.dlStepsAndroid : d.dlStepsWin;
             $("dlDirectLink").href = isAndroid ? "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.apk" : "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.exe";
-      $("downloadModal").classList.remove("hidden");
+      window.location.href = $("dlDirectLink").href;
     }
 
     function escHtml(str) {
