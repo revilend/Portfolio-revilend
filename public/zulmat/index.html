@@ -212,7 +212,13 @@
       <!-- 16:9 Screenshot Carousel -->
       <section id="secScreenshots" class="-mx-5">
         <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x px-5 pb-1">
-          <!-- Slide 1 -->
+          <!-- Trailer Video -->
+                <div class="snap-start shrink-0 w-[84%] sm:w-[78%] aspect-video rounded-xl overflow-hidden relative border border-[#2C2F36] bg-black">
+                    <video src="/zulmat/trailer.mp4" poster="/zulmat/img/01_winter.jpg" controls playsinline preload="metadata" class="w-full h-full object-cover"></video>
+                    <span class="pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-semibold tracking-wider uppercase text-[#FCD34D]">Treyler</span>
+                </div>
+
+                <!-- Slide 1 -->
           <button type="button" data-slide="0" class="snap-start shrink-0 w-[84%] sm:w-[78%] aspect-video rounded-xl overflow-hidden relative border border-[#2C2F36] group text-left">
             <img src="/zulmat/img/shot1.jpg" alt="Level 0" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
@@ -938,7 +944,7 @@
 
     const RELEASE_TS = Date.parse("2026-12-25T20:00:00+05:00");
     function isReleaseLocked() {
-      return Date.now() < RELEASE_TS;
+      return false;
     }
 
     function tickCountdown() {
