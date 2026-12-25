@@ -1,7 +1,7 @@
 {
-  "version": "2.0.0",
-  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.apk",
+  "version": "2.0.1",
+  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.1/ZULMAT.2.0.1.apk",
   "exe_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.exe",
-  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.0.0",
+  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.0.1",
   "notes": "ZULMAT 2.0 rasmiy reliz."
 }
