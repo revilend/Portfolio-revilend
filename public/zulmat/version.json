@@ -1,7 +1,15 @@
 {
-  "version": "2.0.1",
-  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.1/ZULMAT.2.0.1.apk",
+  "version": "2.0.2",
+  "updated_at": "26-dek, 2026",
+  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.2/ZULMAT.2.0.2.apk",
   "exe_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.exe",
-  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.0.1",
-  "notes": "ZULMAT 2.0 rasmiy reliz."
+  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.0.2",
+  "notes": "Avto-saqlash tuzatildi, qadam ovozlari tozalandi va ULTRA_LITE/LOW optimallashtirildi.",
+  "changelog": [
+    "Avto-saqlash va Davom ettirish tizimi tuzatildi (Level 0 pozitsiya saqlanishi).",
+    "Level 1 qavat holati va Level 0 progressi (breaker va pitfall) saqlashga qo'shildi.",
+    "Prologue va Chapter Select orqali kirilganda eski resume nuqtasi tozalanadi.",
+    "Past va ULTRA_LITE grafik rejimlarida soyalar va yorug'lik optimallashtirildi.",
+    "Qadam ovozlari tozalandi va barqarorlik xatolari tuzatildi."
+  ]
 }
