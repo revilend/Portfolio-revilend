@@ -211,7 +211,26 @@
 
       </section>
 
-      <!-- 16:9 Screenshot Carousel -->
+      <!-- Play Store Style What's New & Update Status -->
+        <section id="wnSection" class="mt-4 rounded-2xl bg-[#131314] border border-[#2C2F36] p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 class="text-[16px] font-semibold text-[#E3E3E3] leading-tight">Nima yangiliklar</h2>
+                <span class="w-2 h-2 rounded-full bg-[#A8C7FA] shrink-0"></span>
+              </div>
+              <p id="wnDate" class="text-[12px] text-[#9AA0A6] mt-0.5">Oxirgi yangilanish: 26-dek, 2026</p>
+            </div>
+            <button id="wnToggle" type="button" aria-label="Batafsil" class="w-9 h-9 rounded-full flex items-center justify-center text-[#E3E3E3] hover:bg-white/10 transition shrink-0">
+              <svg id="wnArrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <p id="wnSummary" class="text-[13px] text-[#C4C7C5] mt-2.5 leading-relaxed">Avto-saqlash tuzatildi, qadam ovozlari tozalandi va ULTRA_LITE/LOW optimallashtirildi.</p>
+          <ul id="wnList" class="hidden mt-3 pt-3 border-t border-[#2C2F36] space-y-1.5 text-[12.5px] text-[#C4C7C5] list-disc pl-4"></ul>
+          <p id="wnVerHint" class="hidden mt-2.5 text-[12px] text-[#A8C7FA]"></p>
+        </section>
+
+        <!-- 16:9 Screenshot Carousel -->
       <section id="secScreenshots" class="-mx-5">
         <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x px-5 pb-1">
           <!-- Trailer Video -->
@@ -1433,5 +1452,102 @@
     setInterval(tickCountdown, 1000);
     loadServerReviews();
   </script>
+<script id="zulmat-play-updater">
+(function () {
+  function cmpVer(a, b) {
+    var pa = String(a || "0").replace(/^v/i, "").split(".").map(function (n) { return parseInt(n, 10) || 0; });
+    var pb = String(b || "0").replace(/^v/i, "").split(".").map(function (n) { return parseInt(n, 10) || 0; });
+    var len = Math.max(pa.length, pb.length);
+    for (var i = 0; i < len; i++) {
+      var x = pa[i] || 0, y = pb[i] || 0;
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  }
+
+  var toggle = document.getElementById("wnToggle");
+  var list = document.getElementById("wnList");
+  var arrow = document.getElementById("wnArrow");
+  if (toggle && list) {
+    toggle.addEventListener("click", function () {
+      var isHidden = list.classList.toggle("hidden");
+      if (arrow) arrow.style.transform = isHidden ? "rotate(0deg)" : "rotate(90deg)";
+    });
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var queryVer = params.get("v");
+  if (queryVer) {
+    queryVer = queryVer.replace(/^v/i, "").trim();
+    try { localStorage.setItem("zulmat_installed_ver", queryVer); } catch (e) {}
+  }
+
+  var installedVer = queryVer || null;
+  if (!installedVer) {
+    try { installedVer = localStorage.getItem("zulmat_installed_ver"); } catch (e) {}
+  }
+
+  var isAndroid = !/Windows|Win64|Win32/i.test(navigator.userAgent);
+
+  fetch("/zulmat/version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data || !data.version) return;
+      var latest = String(data.version).replace(/^v/i, "").trim();
+
+      var vLabel = document.getElementById("versionLabel");
+      if (vLabel) vLabel.textContent = "v" + latest + " Release";
+
+      var wnDate = document.getElementById("wnDate");
+      if (wnDate && data.updated_at) wnDate.textContent = "Oxirgi yangilanish: " + data.updated_at;
+
+      var wnSummary = document.getElementById("wnSummary");
+      if (wnSummary && data.notes) wnSummary.textContent = data.notes;
+
+      if (list && Array.isArray(data.changelog)) {
+        list.innerHTML = "";
+        data.changelog.forEach(function (line) {
+          var li = document.createElement("li");
+          li.textContent = line;
+          list.appendChild(li);
+        });
+      }
+
+      if (isAndroid) {
+        var dlLink = document.getElementById("dlDirectLink");
+        if (dlLink && data.apk_url) dlLink.href = data.apk_url;
+
+        var dlMeta = document.getElementById("dlMeta");
+        if (dlMeta) dlMeta.textContent = "ZULMAT." + latest + ".apk • 566 MB • arm64-v8a";
+
+        var btnText = document.getElementById("installBtnText");
+        var verHint = document.getElementById("wnVerHint");
+        if (btnText && installedVer) {
+          var cmp = cmpVer(installedVer, latest);
+          if (cmp < 0) {
+            btnText.textContent = "Yangilash · v" + latest + " (566 MB)";
+            if (verHint) {
+              verHint.textContent = "Sizda v" + installedVer + " o'rnatilgan — yangi v" + latest + " versiyasi tayyor.";
+              verHint.classList.remove("hidden");
+            }
+          } else {
+            btnText.textContent = "O'rnatilgan · v" + latest + " (Qayta yuklash)";
+            if (verHint) {
+              verHint.textContent = "Sizda eng so'nggi v" + latest + " versiyasi o'rnatilgan.";
+              verHint.classList.remove("hidden");
+            }
+          }
+        }
+
+        if (dlLink) {
+          dlLink.addEventListener("click", function () {
+            try { localStorage.setItem("zulmat_installed_ver", latest); } catch (e) {}
+          });
+        }
+      }
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
