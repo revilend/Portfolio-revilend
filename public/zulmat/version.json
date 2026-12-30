@@ -1,15 +1,17 @@
 {
-  "version": "2.0.2",
-  "updated_at": "26-dek, 2026",
-  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.2/ZULMAT.2.0.2.apk",
-  "exe_url": "https://github.com/revilend/backrooms-game/releases/download/v2.0.0/ZULMAT.2.0.exe",
-  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.0.2",
-  "notes": "Avto-saqlash tuzatildi, qadam ovozlari tozalandi va ULTRA_LITE/LOW optimallashtirildi.",
+  "version": "2.1",
+  "updated_at": "30-dek, 2026",
+  "apk_url": "https://github.com/revilend/backrooms-game/releases/download/v2.1/ZULMAT.2.1.apk",
+  "exe_url": "https://github.com/revilend/backrooms-game/releases/download/v2.1/ZULMAT.2.1.exe",
+  "release_url": "https://github.com/revilend/backrooms-game/releases/tag/v2.1",
+  "notes": "Online Co-op (BETA), yangi Multiplayer menyusi, Chat va Emotsiyalar hamda UZROOMS (LEVEL 998) yangilandi.",
   "changelog": [
-    "Avto-saqlash va Davom ettirish tizimi tuzatildi (Level 0 pozitsiya saqlanishi).",
-    "Level 1 qavat holati va Level 0 progressi (breaker va pitfall) saqlashga qo'shildi.",
-    "Prologue va Chapter Select orqali kirilganda eski resume nuqtasi tozalanadi.",
-    "Past va ULTRA_LITE grafik rejimlarida soyalar va yorug'lik optimallashtirildi.",
-    "Qadam ovozlari tozalandi va barqarorlik xatolari tuzatildi."
+    "Online Co-op (BETA): xona ochish (shaxsiy/ommaviy), kod bilan kirish, tasodifiy o'yin va Host bosqich tanlash",
+    "Yangi qorong'u-oltin Multiplayer menyusi + 8 ta tilda to'liq tarjima (LAN Co-op saqlab qolingan)",
+    "Online rejimda Chat va Emotsiyalar ulandi",
+    "WebSocket heartbeat (10s) va past RAM qurilmalar uchun avtomatik grafika himoyasi (10 Hz)",
+    "UZROOMS (LEVEL 998) yangilandi + barcha exit eshiklari va Z-fighting tuzatildi",
+    "Co-op paytida toza inventar (Singleplayer saqlangan inventariga ta'sir qilmaydi)",
+    "Ilova nomi qisqartirildi: ZULMAT"
   ]
 }
