@@ -126,7 +126,7 @@
 
       <!-- Horizontal Stats Strip (Google Play Style) -->
       <section class="flex items-center overflow-x-auto no-scrollbar py-1 -mx-5 px-5">
-        <div class="flex items-center shrink-0">
+        <div class="flex items-center shrink-0 mx-auto">
           <div class="pr-5 text-center">
             <div class="flex items-center justify-center gap-1 text-[14px] font-semibold text-[#E3E3E3]">
               <span id="statChapters">10</span>
@@ -152,11 +152,15 @@
             <div data-i18n="releaseLabel" class="text-[11.5px] text-[#9AA0A6] mt-0.5">2026 Reliz</div>
           </div>
         </div>
-        <span id="dlCountBadge" class="hidden shrink-0 items-center gap-1.5 ml-5 px-2.5 py-1 rounded-full border border-[#A8C7FA]/30 bg-[#A8C7FA]/10 text-[11.5px] font-medium text-[#A8C7FA] whitespace-nowrap">
+      </section>
+
+      <!-- Download Counter Badge (hidden until /api/downloads confirms 500+ downloads) -->
+      <div class="flex justify-center" style="margin-top:12px;margin-bottom:-12px">
+        <span id="dlCountBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#A8C7FA]/30 bg-[#A8C7FA]/10 text-[11.5px] font-medium text-[#A8C7FA] whitespace-nowrap">
           <i data-lucide="download" class="w-3 h-3"></i>
           <span id="dlCountBadgeText"></span>
         </span>
-      </section>
+      </div>
 
       <!-- Platform Switcher + Primary Install CTA -->
       <section class="space-y-3">
